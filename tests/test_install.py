@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import importlib.util
 import io
 import os
@@ -11,7 +12,8 @@ from unittest.mock import patch
 
 
 REPO = Path(__file__).resolve().parents[1]
-NAMES = ("naver-blog", "naver-review", "naver-measure")
+NAME = "naver-blog"
+LEGACY = (NAME, "naver-review", "naver-measure")
 
 
 class InstallTests(unittest.TestCase):
@@ -22,80 +24,126 @@ class InstallTests(unittest.TestCase):
         self.source = self.base / "package" / "skills"
         self.user = self.base / "account" / "skills" / "user"
         self.profiles = self.base / "profiles"
-        for name in NAMES:
-            directory = self.source / name
-            directory.mkdir(parents=True)
-            (directory / "SKILL.md").write_bytes(("테스트 " + name + "\n").encode())
-        self.assertTrue((REPO / "install.py").is_file(), "install.py must implement the installation CLI")
+        self.current = b'unified current skill\n'
+        self.old = {name: (name + '\nversion one\n').encode() for name in LEGACY}
+        target = self.source / NAME
+        target.mkdir(parents=True)
+        (target / "SKILL.md").write_bytes(self.current)
         spec = importlib.util.spec_from_file_location("plugin_install", REPO / "install.py")
         self.installer = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.installer)
+        hashes = {name: hashlib.sha256(content).hexdigest() for name, content in self.old.items()}
+        override = patch.object(self.installer, "V010_HASHES", hashes)
+        override.start()
+        self.addCleanup(override.stop)
 
     def sync(self, check=False):
         self.installer.sync_skills(self.source, self.user, check=check)
 
-    def test_install_verify_and_repeat_preserve_custom_files_and_identical_skills(self):
-        unrelated = self.user / "something-else"
-        unrelated.mkdir(parents=True)
-        (unrelated / "note.md").write_text("mine")
+    def seed(self, name, content):
+        folder = self.user / name
+        folder.mkdir(parents=True)
+        file = folder / "SKILL.md"
+        file.write_bytes(content)
+        return file
+
+    def test_fresh_install_is_single_and_idempotent(self):
+        other = self.seed("something-else", b"mine")
         self.sync()
-        path = self.user / "naver-blog" / "SKILL.md"
-        old_time = path.stat().st_mtime_ns
+        path = self.user / NAME / "SKILL.md"
+        stamp = path.stat().st_mtime_ns
         self.sync(check=True)
         self.sync()
-        self.assertEqual(path.stat().st_mtime_ns, old_time)
-        for name in NAMES:
-            self.assertEqual((self.user / name / "SKILL.md").read_bytes(),
-                             (self.source / name / "SKILL.md").read_bytes())
-        self.assertEqual((unrelated / "note.md").read_text(), "mine")
+        self.assertEqual(path.stat().st_mtime_ns, stamp)
+        self.assertEqual(path.read_bytes(), self.current)
+        self.assertEqual(other.read_bytes(), b"mine")
+        self.assertEqual({p.name for p in self.user.iterdir()}, {NAME, "something-else"})
 
-    def test_check_is_read_only_for_missing_and_changed_files(self):
+    def test_old_installation_is_consolidated_including_windows_line_endings(self):
+        for name in LEGACY:
+            self.seed(name, self.old[name].replace(b"\n", b"\r\n"))
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(check=True)
+        self.assertEqual({p.name for p in self.user.iterdir()}, set(LEGACY))
+        self.sync()
+        self.sync(check=True)
+        self.assertEqual(list(self.user.iterdir()), [self.user / NAME])
+        self.assertEqual((self.user / NAME / "SKILL.md").read_bytes(), self.current)
+
+    def test_partial_legacy_install_can_migrate(self):
+        self.seed("naver-measure", self.old["naver-measure"])
+        self.sync()
+        self.sync(check=True)
+        self.assertEqual(list(self.user.iterdir()), [self.user / NAME])
+
+    def test_check_never_writes(self):
         with self.assertRaises(self.installer.InstallError):
             self.sync(check=True)
         self.assertFalse(self.user.exists())
         self.sync()
-        edited = self.user / NAMES[-1] / "SKILL.md"
-        edited.write_text("my version")
+        orig = self.seed("naver-review", self.old["naver-review"])
         with self.assertRaises(self.installer.InstallError):
             self.sync(check=True)
-        self.assertEqual(edited.read_text(), "my version")
+        self.assertTrue(orig.exists())
 
-    def test_last_name_conflict_is_detected_before_any_install(self):
-        custom = self.user / NAMES[-1]
-        custom.mkdir(parents=True)
-        (custom / "SKILL.md").write_text("custom")
+    def test_modified_legacy_or_main_is_preserved_before_other_writes(self):
+        path = self.seed(NAME, self.old[NAME])
+        other = self.seed("naver-review", self.old["naver-review"])
+        edited = self.seed("naver-measure", b"My skill")
+        with self.assertRaisesRegex(self.installer.InstallError, "naver-measure"):
+            self.sync()
+        self.assertEqual(edited.read_bytes(), b"My skill")
+        self.assertEqual(path.read_bytes(), self.old[NAME])
+        self.assertTrue(other.exists())
+        path.write_bytes(b"my edited draft")
+        with self.assertRaisesRegex(self.installer.InstallError, NAME):
+            self.sync()
+        self.assertEqual(path.read_bytes(), b"my edited draft")
+
+    def test_legacy_folder_with_extras_or_missing_skill_is_preserved(self):
+        old = self.seed("naver-review", self.old["naver-review"])
+        custom = old.parent / "notes.md"
+        custom.write_bytes(b"mine")
+        with self.assertRaisesRegex(self.installer.InstallError, "naver-review"):
+            self.sync()
+        self.assertFalse((self.user / NAME).exists())
+        self.assertEqual(custom.read_bytes(), b"mine")
+        custom.unlink()
+        old.unlink()
         with self.assertRaises(self.installer.InstallError):
             self.sync()
-        self.assertEqual(list(self.user.iterdir()), [custom])
-        self.assertEqual((custom / "SKILL.md").read_text(), "custom")
-        (custom / "SKILL.md").unlink()
-        with self.assertRaises(self.installer.InstallError):
-            self.sync()
-        self.assertEqual(list(self.user.iterdir()), [custom])
+        self.assertTrue(old.parent.is_dir())
 
-    def test_link_publish_failure_can_be_retried(self):
-        original_link = os.link
-        def fail_second(source, destination, *args, **kwargs):
-            if Path(destination).parent.name == NAMES[1]:
-                raise OSError("simulated full disk")
-            return original_link(source, destination, *args, **kwargs)
-        with patch.object(self.installer.os, "link", side_effect=fail_second):
+    def test_legacy_file_changed_during_migration_is_restored_as_custom(self):
+        file = self.seed("naver-review", self.old["naver-review"])
+        real_rename = Path.rename
+        def change_then_rename(source, destination):
+            if source == file.parent:
+                file.write_bytes(b"new user edit")
+            return real_rename(source, destination)
+        with patch.object(Path, "rename", change_then_rename):
+            with self.assertRaises(self.installer.InstallError):
+                self.sync()
+        self.assertEqual(file.read_bytes(), b"new user edit")
+
+    def test_failure_replacing_old_main_can_be_retried(self):
+        file = self.seed(NAME, self.old[NAME])
+        with patch.object(os, "link", side_effect=OSError("simulated disk failure")):
             with self.assertRaises(OSError):
                 self.sync()
-        self.assertFalse((self.user / NAMES[1]).exists())
+        self.assertEqual(file.read_bytes(), self.old[NAME])
         self.sync()
         self.sync(check=True)
 
-    def test_competing_file_cannot_be_overwritten(self):
-        original_link = os.link
-        def concurrent_write(source, destination, *args, **kwargs):
-            if Path(destination).parent.name == NAMES[0]:
-                Path(destination).write_text("someone else")
-            return original_link(source, destination, *args, **kwargs)
-        with patch.object(self.installer.os, "link", side_effect=concurrent_write):
+    def test_competing_new_skill_is_kept(self):
+        real_link = os.link
+        def concurrent_write(source, dest):
+            Path(dest).write_bytes(b"someone else")
+            return real_link(source, dest)
+        with patch.object(os, "link", side_effect=concurrent_write):
             with self.assertRaises((OSError, self.installer.InstallError)):
                 self.sync()
-        self.assertEqual((self.user / NAMES[0] / "SKILL.md").read_text(), "someone else")
+        self.assertEqual((self.user / NAME / "SKILL.md").read_bytes(), b"someone else")
 
     def test_default_profile_requires_existing_unambiguous_account(self):
         choose = self.installer.account_skills
@@ -113,22 +161,24 @@ class InstallTests(unittest.TestCase):
                 choose(self.profiles, account)
         self.assertFalse((self.profiles / "2").exists())
 
-    def test_linked_destination_parent_is_refused(self):
-        self.user.parent.parent.mkdir(parents=True)
+    def test_linked_destination_is_refused(self):
+        self.user.mkdir(parents=True)
         external = self.base / "elsewhere"
         external.mkdir()
+        file = external / "SKILL.md"
+        file.write_bytes(self.old["naver-review"])
+        link = self.user / "naver-review"
         if os.name == "nt":
-            # CPython can make a junction without Windows Developer Mode.
             import _winapi
-            _winapi.CreateJunction(str(external), str(self.user.parent))
+            _winapi.CreateJunction(str(external), str(link))
         else:
-            self.user.parent.symlink_to(external, target_is_directory=True)
+            link.symlink_to(external, target_is_directory=True)
         with self.assertRaises(self.installer.InstallError):
             self.sync()
-        self.assertFalse((external / "user").exists())
+        self.assertEqual(file.read_bytes(), self.old["naver-review"])
+        self.assertFalse((self.user / NAME).exists())
 
     def test_cli_boundaries(self):
-        # --skills-dir designates the user directory itself; --check never creates it.
         with patch.object(self.installer, "SOURCE_ROOT", self.source):
             args = ["--skills-dir", str(self.user)]
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

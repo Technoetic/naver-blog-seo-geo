@@ -1,6 +1,7 @@
-"""Install the bundled Korean writing commands in an existing Aside profile."""
+"""Install the unified Naver Blog writing skill in an existing Aside profile."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -9,13 +10,19 @@ import sys
 import tempfile
 
 
-NAMES = ("naver-blog", "naver-review", "naver-measure")
+NAME = "naver-blog"
+# SHA-256 of the LF source files shipped in v0.1.0, commit 39acd8e.
+V010_HASHES = {
+    NAME: "597926b0e094b265d577f1afef998633e7a8b7a3b1c3ca6817a039c382755577",
+    "naver-review": "a9d5c512dcec0590fc2c5f8ccb5736d69aace026b6980afaa2f796ac539a87c1",
+    "naver-measure": "7ba5ec132ddfd573b6bacd8c08e3740487c9d15b9d6ebad5e8b281e72c79e9af",
+}
 SOURCE_ROOT = Path(__file__).resolve().parent / "skills"
 ACCOUNT_NUMBER = r"(?:0|[1-9][0-9]*)"
 
 
 class InstallError(Exception):
-    """An installation could not be completed without changing existing data."""
+    """A profile needs attention before installation can continue."""
 
 
 def reject_links(path):
@@ -54,21 +61,28 @@ def account_skills(profiles, account):
     return user
 
 
-def already_installed(directory, content):
-    path = directory / "SKILL.md"
-    reject_links(path)
+def skill_version(directory, name, current):
+    """Only a released skill with its original directory contents can be retired."""
+    reject_links(directory)
     if not directory.exists():
-        return False
-    if path.is_file() and path.stat().st_size == len(content) and path.read_bytes() == content:
-        return True
-    raise InstallError(f"Name conflict at {directory}. Back up or rename your existing skill first.")
+        return "missing"
+    file = directory / "SKILL.md"
+    if directory.is_dir():
+        reject_links(file)
+        if file.is_file() and file.stat().st_size <= max(len(current), 65536):
+            content = file.read_bytes()
+            if name == NAME and content == current:
+                return "current"
+            digest = hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
+            if (digest == V010_HASHES[name] and file.stat().st_nlink == 1
+                    and list(directory.iterdir()) == [file]):
+                return "legacy"
+    raise InstallError(f"Name conflict at {directory}. Back up or rename your custom skill first.")
 
 
-def install_one(user, name, content):
-    # Stage on the destination filesystem, then publish the complete file without
-    # replacing a file installed or edited by a concurrent process.
-    directory = user / name
-    temp = tempfile.NamedTemporaryFile(dir=user, prefix=".naver-", suffix=".tmp", delete=False)
+def install_new(directory, content):
+    # Publish the complete file exclusively; an independent writer wins a collision.
+    temp = tempfile.NamedTemporaryFile(dir=directory.parent, prefix=".naver-", delete=False)
     staged = Path(temp.name)
     try:
         with temp:
@@ -77,23 +91,53 @@ def install_one(user, name, content):
         try:
             directory.mkdir()
         except FileExistsError:
-            if already_installed(directory, content):
+            if skill_version(directory, NAME, content) == "current":
                 return
             raise
         try:
             reject_links(directory)
             os.link(staged, directory / "SKILL.md")
         except OSError:
-            # Only an empty directory made by this invocation is eligible for cleanup.
-            # Files owned by a concurrent writer are always left in place.
             reject_links(directory)
             try:
                 directory.rmdir()
             except OSError:
-                pass
+                pass  # Another writer populated the directory.
             raise
     finally:
         staged.unlink()
+
+
+def migrate_legacy(directory, name, current):
+    # Claim the whole directory by rename so late edits and extra files move together.
+    # A crash leaves a recoverable copy outside the discoverable skill layout.
+    work = Path(tempfile.mkdtemp(prefix=".naver-migration-", dir=directory.parent))
+    backup = work / "previous"
+    try:
+        reject_links(directory)
+        directory.rename(backup)
+        if skill_version(backup, name, current) != "legacy":
+            raise InstallError(f"Skill changed during migration: {directory}")
+        if name == NAME:
+            install_new(directory, current)
+            if skill_version(backup, name, current) != "legacy":
+                raise InstallError(f"Previous skill changed during migration: {directory}")
+        (backup / "SKILL.md").unlink()
+        backup.rmdir()
+    except (OSError, InstallError) as error:
+        if os.path.lexists(backup):
+            if not os.path.lexists(directory):
+                try:
+                    backup.rename(directory)
+                except OSError:
+                    pass
+            if os.path.lexists(backup):
+                raise InstallError(f"Migration interrupted at {directory}. "
+                                   f"Preserved previous contents at {backup}: {error}") from error
+        raise
+    finally:
+        if not os.path.lexists(backup):
+            work.rmdir()
 
 
 def sync_skills(source_root, user, *, check):
@@ -101,18 +145,26 @@ def sync_skills(source_root, user, *, check):
     reject_links(user)
     if user.exists() and not user.is_dir():
         raise InstallError(f"Expected a user skills directory: {user}")
-    pending = {}
-    for name in NAMES:
-        source = source_root / name / "SKILL.md"
-        content = source.read_bytes()
-        if not already_installed(user / name, content):
-            pending[name] = content
-    if check and pending:
-        raise InstallError("Missing skills: " + ", ".join(pending))
-    if pending:
+    current = (source_root / NAME / "SKILL.md").read_bytes()
+    # Preflight all three names before changing the profile.
+    versions = {name: skill_version(user / name, name, current) for name in V010_HASHES}
+    expected = {name: ("current" if name == NAME else "missing") for name in versions}
+    if versions == expected:
+        return
+    if check:
+        pending = ", ".join(f"{name} ({ver})" for name, ver in versions.items() if ver != expected[name])
+        raise InstallError("Install or migrate with the same arguments without --check: " + pending)
+
+    if versions[NAME] == "missing":
         user.mkdir(parents=True, exist_ok=True)
-        for name, content in pending.items():
-            install_one(user, name, content)
+        install_new(user / NAME, current)
+    for name, version in versions.items():
+        if version == "legacy":
+            migrate_legacy(user / name, name, current)
+
+    for name, version in expected.items():
+        if skill_version(user / name, name, current) != version:
+            raise InstallError(f"Profile changed during installation: {name}. Run installation again.")
 
 
 def main(argv=None):
@@ -121,7 +173,7 @@ def main(argv=None):
     group.add_argument("--account", metavar="uN", help="existing Aside account, for example u0")
     group.add_argument("--skills-dir", type=Path, metavar="DIR",
                        help="destination user skills directory itself (the skills/user folder)")
-    parser.add_argument("--check", action="store_true", help="verify installed bytes without writing")
+    parser.add_argument("--check", action="store_true", help="verify the unified installation without writing")
     args = parser.parse_args(argv)
     try:
         user = args.skills_dir if args.skills_dir is not None else account_skills(
@@ -130,7 +182,7 @@ def main(argv=None):
     except (InstallError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
-    print(f"{'Verified' if args.check else 'Installed'} {len(NAMES)} skills: {user}")
+    print(f"{'Verified' if args.check else 'Installed'} /{NAME}: {user}")
     return 0
 
 
