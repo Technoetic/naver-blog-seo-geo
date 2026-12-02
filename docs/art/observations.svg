@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="252" viewBox="0 0 480 252" role="img">
+  <title>질문 10회 관측 결과</title>
+  <rect width="480" height="252" rx="12" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
+  <rect x="0" y="0" width="480" height="5" rx="2" fill="#00F5D4"/>
+  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">질문 10회 관측 결과</text>
+  <text x="454" y="38" text-anchor="end" fill="#00F5D4" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">시연용 예시</text>
+  <text x="232" y="88" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">AI 답변 · 내 글 인용</text>
+  <rect x="244" y="70" width="180" height="26" rx="6" fill="#131621"/>
+  <rect x="244" y="70" width="120" height="26" rx="6" fill="#00F5D4"/>
+  <text x="436" y="88" fill="#00F5D4" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">2회</text>
+  <text x="232" y="130" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">AI 답변 · 내 글 미인용</text>
+  <rect x="244" y="112" width="180" height="26" rx="6" fill="#131621"/>
+  <rect x="244" y="112" width="180" height="26" rx="6" fill="#38BDF8"/>
+  <text x="436" y="130" fill="#38BDF8" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">3회</text>
+  <text x="232" y="172" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">AI 답변 미표시</text>
+  <rect x="244" y="154" width="180" height="26" rx="6" fill="#131621"/>
+  <rect x="244" y="154" width="180" height="26" rx="6" fill="#BAC9DC"/>
+  <text x="436" y="172" fill="#BAC9DC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">3회</text>
+  <text x="232" y="214" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">접속 오류</text>
+  <rect x="244" y="196" width="180" height="26" rx="6" fill="#131621"/>
+  <rect x="244" y="196" width="120" height="26" rx="6" fill="#FFBB54"/>
+  <text x="436" y="214" fill="#FFBB54" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">2회</text>
+</svg>

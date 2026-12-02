@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="240" viewBox="0 0 740 240" role="img">
+  <title>/naver-blog — 네이버 블로그의 초안부터 AI 인용률 해석까지</title>
+  <defs><linearGradient id="heroBar" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00F5D4"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#C8FF00"/></linearGradient><linearGradient id="heroGlow" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00F5D4" stop-opacity="0.14"/><stop offset="55%" stop-color="#38BDF8" stop-opacity="0.10"/><stop offset="100%" stop-color="#0B0F1A" stop-opacity="0"/></linearGradient></defs>
+  <rect width="740" height="240" rx="14" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
+  <rect width="740" height="240" rx="14" fill="url(#heroGlow)"/>
+  <line x1="40" y1="6" x2="40" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="88" y1="6" x2="88" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="136" y1="6" x2="136" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="184" y1="6" x2="184" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="232" y1="6" x2="232" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="280" y1="6" x2="280" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="328" y1="6" x2="328" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="376" y1="6" x2="376" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="424" y1="6" x2="424" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="472" y1="6" x2="472" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="520" y1="6" x2="520" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="568" y1="6" x2="568" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="616" y1="6" x2="616" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="664" y1="6" x2="664" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="712" y1="6" x2="712" y2="234" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="40" x2="734" y2="40" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="88" x2="734" y2="88" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="136" x2="734" y2="136" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="184" x2="734" y2="184" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="232" x2="734" y2="232" stroke="#172038" stroke-width="1"/>
+  <rect x="0" y="0" width="740" height="6" rx="3" fill="url(#heroBar)"/>
+  <circle cx="634" cy="124" r="76" fill="none" stroke="#00F5D4" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="16 8"/>
+  <circle cx="634" cy="124" r="52" fill="none" stroke="#38BDF8" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="24 8"/>
+  <circle cx="634" cy="124" r="28" fill="none" stroke="#C8FF00" stroke-width="3" stroke-opacity="0.85"/>
+  <circle cx="634" cy="124" r="8" fill="#00F5D4"/>
+  <text x="42" y="54" fill="#00F5D4" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5">ASIDE SKILL  /  SEO + GEO</text>
+  <text x="42" y="114" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="40" font-weight="800">/naver-blog</text>
+  <text x="42" y="154" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="17">네이버 블로그의 초안부터 AI 인용률 해석까지</text>
+  <rect x="42" y="178" width="107" height="30" rx="6" fill="#00F5D4"/><text x="95.5" y="198" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">초안 작성</text>
+  <rect x="161" y="178" width="107" height="30" rx="6" fill="#FF2E93"/><text x="214.5" y="198" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">문단 검토</text>
+  <rect x="280" y="178" width="107" height="30" rx="6" fill="#C8FF00"/><text x="333.5" y="198" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">성과 해석</text>
+</svg>

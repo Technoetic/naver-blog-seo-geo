@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="191" height="28" viewBox="0 0 191 28" role="img" aria-labelledby="title">
+  <title id="title">자동 설치 · Python 3.9+</title>
+  <rect width="88" height="28" fill="#23273a"/>
+  <rect x="88" width="103" height="28" fill="#C8FF00"/>
+  <g font-family="Verdana, DejaVu Sans, Malgun Gothic, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing=".7">
+    <text x="44" y="18" fill="#ffffff" textLength="68" lengthAdjust="spacingAndGlyphs">자동 설치</text>
+    <text x="139.5" y="18" fill="#000000" textLength="83" lengthAdjust="spacingAndGlyphs">Python 3.9+</text>
+  </g>
+</svg>
