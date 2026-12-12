@@ -1,0 +1,43 @@
+name: Verify Naver Blog
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            python: '3.9'
+          - os: ubuntu-latest
+            python: '3.14'
+          - os: windows-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test installer, migration, measurements, evaluation and reference checks
+        run: python -m unittest discover -s tests -v
+      - name: Compare the two sample periods
+        run: python measure.py --csv examples/observations.csv
+      - name: Check the two sample responses
+        run: python evaluate.py --responses examples/responses.sample.jsonl --id write-01 --id edit-01
+      - name: Check the saved synthetic Korean trial
+        run: python evaluate.py --responses evals/trial-v0.3.0.jsonl

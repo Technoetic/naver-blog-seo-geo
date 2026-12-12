@@ -1,7 +1,7 @@
 # 네이버 블로그 SEO·GEO for Aside
 
 <div align="center">
-  <a href="https://github.com/Technoetic/naver-blog-seo-geo/releases/tag/v0.2.0"><img src="docs/art/badge-release.svg" alt="v0.2.0 릴리스"></a>
+  <a href="https://github.com/Technoetic/naver-blog-seo-geo/releases/tag/v0.3.0"><img src="docs/art/badge-release.svg" alt="v0.3.0 릴리스"></a>
   <a href="https://docs.aside.com/help/side-panel"><img src="docs/art/badge-aside.svg" alt="Aside 데스크톱 사이드 패널"></a><br>
   <a href="#install"><img src="docs/art/badge-installer.svg" alt="자동 설치에 필요한 Python 3.9 이상"></a>
 </div>
@@ -10,7 +10,7 @@
 
 > 이 글에서 근거가 약한 문장을 찾아서 첫 문단을 다시 써 줘.
 
-[설치하기](#install) · [프롬프트 예시](#prompts) · [인용률 계산 예시](#citation)
+[설치하기](#install) · [프롬프트 예시](#prompts) · [인용률 계산 예시](#citation) · [응답 평가](docs/evaluation.md) · [제거와 복구](docs/installation.md)
 
 ![Aside 채팅 명령 /naver-blog. 네이버 블로그 초안 작성, 문단 검토, 성과 해석을 지원합니다.](docs/art/hero.svg)
 
@@ -31,6 +31,18 @@
 > [!TIP]
 > 어디부터 고칠지 막막하면 글을 연결하고 명령만 보내세요. 먼저 손볼 대목을 짚어 줍니다. 비공개 초안을 읽을 수 없을 때는 검토할 문단을 채팅에 붙여 넣으세요.
 
+### 원고가 어떻게 달라지나요?
+
+**요청** “예약이 늘었다는 근거가 있는지 짚고, 도입부만 다시 써 줘. 지난주 모바일 검색 노출은 200회, 유입은 16회야. 예약은 전화로 받아.”
+
+| 구분 | 원고와 검토 |
+|---|---|
+| 원문 | 검색에서 인기가 높아져 예약이 폭증했습니다! |
+| 검토 근거 | 검색 유입률은 16/200 = 8%입니다. 수정 전 수치와 실제 예약 건수가 없어 증가 여부를 확인할 수 없습니다. |
+| 교체 문장 | 예약은 전화로 받습니다. 지난주 모바일 검색에서 이 글이 200회 노출됐고, 그중 16회 방문으로 이어졌습니다. |
+
+이 예시는 가상의 원고와 숫자로 구성했습니다. 전체 검토를 요청하면 **검색 의도, 첫 문단, 경험과 출처, 인용 가능한 문장, 가독성과 최신성**을 나눠 근거와 수정안을 받습니다. 원하는 문장만 요청하면 그 범위에 맞춰 답합니다.
+
 <a name="install"></a>
 
 ## 📦 설치 및 업데이트
@@ -50,7 +62,7 @@ py -3 install.py --account u0
 py -3 install.py --account u0 --check
 ```
 
-**v0.1.0에서 업데이트**할 때도 같은 설치 명령을 사용하세요. 설치기가 이전 공식 스킬 파일을 확인해 단일 스킬로 통합합니다.
+**v0.1.0 또는 v0.2.0에서 업데이트**할 때도 같은 설치 명령을 사용하세요. 설치기는 이전 공식 파일을 백업한 뒤 단일 스킬로 통합합니다. 출력된 백업 ID를 보관하세요. `--uninstall`로 제거하고 `--restore ID`로 복구할 수 있습니다. [업데이트·복구 순서](docs/installation.md)
 
 > [!CAUTION]
 > 설치기가 직접 수정한 스킬과 이름이 충돌한다고 알리면 해당 폴더를 스킬 경로 밖으로 옮겨 백업한 뒤 다시 실행하세요. 수동으로 파일을 덮어쓰면 작성해 둔 프롬프트를 잃을 수 있습니다.
@@ -120,31 +132,32 @@ flowchart TD
 
 제목에서 독자가 풀 문제를 밝히고 첫 문단에는 답과 적용 조건을 함께 적습니다. 직접 겪은 일과 외부 자료의 기준을 구분하고, 문단 하나만 인용해도 대상·시점·단위를 알 수 있게 고칩니다. 검색 노출, 검색 유입, AI 출처 연결, 문의·구매는 각 지표의 집계 범위에서 해석합니다. [네이버 검색 콘텐츠 작성 가이드](https://m.blog.naver.com/naver_search/224296857688) · [검색 노출 분석 안내](https://help.naver.com/service/23038/contents/14624) · [공정위 추천·보증 심사지침](https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130)
 
-<details>
-<summary><strong>🗂️ 저장소 파일과 역할</strong></summary>
+## 📐 직접 계산하고 검증하기
 
-<!-- md-viz:start:repo-tree -->
-```text
-naver-blog-seo-geo/              ← Aside용 네이버 블로그 스킬
-├── docs/                        ← 문서 자료
-│   └── art/                     ← README에 표시하는 시각 자료
-│       ├── badge-aside.svg      ← Aside 사용 환경 배지
-│       ├── badge-installer.svg  ← Python 설치 요건 배지
-│       ├── badge-release.svg    ← 릴리스 버전 배지
-│       ├── hero.svg             ← 명령과 주요 기능 안내
-│       ├── observations.svg     ← AI 인용 관측 예시
-│       ├── workflow.gif         ← 사이드 패널 사용 순서
-│       └── workflow.png         ← 사용 순서 정지 이미지
-├── skills/                      ← Aside에서 불러올 스킬
-│   └── naver-blog/              ← 단일 명령 /naver-blog
-│       └── SKILL.md             ← 글 작성·검토·인용 분석 지침
-├── tests/                       ← 설치기 테스트
-│   └── test_install.py          ← 설치·업데이트·사용자 파일 보호 테스트
-├── .gitattributes               ← Git 줄바꿈 규칙
-├── .gitignore                   ← Git 추적 제외 목록
-├── install.py                   ← 프로필별 설치 및 검증
-└── README.md                    ← 사용 예시와 설치 안내
+[60건 실행 기록과 한계](docs/trial-v0.3.0.md) · [테스트 결과](https://github.com/Technoetic/naver-blog-seo-geo/actions/workflows/verify.yml)
+
+Aside에는 `/naver-blog` 한 개만 설치됩니다. 아래 도구는 압축을 푼 폴더에서 실행합니다. Python 표준 라이브러리만 사용하며 별도 API 키가 필요하지 않습니다.
+
+```powershell
+py -3 measure.py --attempts 10 --failures 2 --shown 5 --cited 2
+py -3 measure.py --impressions 200 --visits 16
+py -3 measure.py --csv examples/observations.csv
 ```
-<!-- md-viz:end:repo-tree -->
 
-</details>
+[관측 원장 예시](examples/observations.csv)는 같은 질문과 글에 대한 **가상 관측 20건**입니다. 실패한 시도는 제외하고, 같은 답변에 PC·모바일 링크가 함께 있으면 인용 한 건으로 셉니다.
+
+| 측정 기준 | 변경 전 | 변경 후 | 차이 |
+|---|---:|---:|---:|
+| 유효 관측 중 직접 인용 | 2/8 = 25% | 3/8 = 37.5% | +12.5%p |
+| AI 답변 표시 중 직접 인용 | 2/5 = 40% | 3/6 = 50% | +10%p |
+
+이 표로 계산 방식을 확인할 수 있습니다. 실제 편집 효과를 평가하려면 동일한 조건으로 기록한 관측 자료가 필요합니다.
+
+| 목적 | 실행 방법 |
+|---|---|
+| [글별 검색 유입·AI 인용 비교](docs/measurement.md) | 개인 기록은 저장소 밖에 보관하고 `measure.py`에 파일 경로를 전달합니다. |
+| [한국어 응답 평가 60건](docs/evaluation.md) | `py -3 evaluate.py --list --id geo-01`로 질문을 꺼내고 복사한 답변을 검사합니다. |
+| [공식 안내 변경 감지](docs/guide-checks.md) | Aside CLI가 실행 중일 때 `py -3 check_guides.py`로 네이버 안내 3편을 확인합니다. |
+| [설치·계산·평가 도구 테스트](.github/workflows/verify.yml) | `py -3 -m unittest discover -s tests -v`로 로컬에서도 실행할 수 있습니다. |
+
+실측값과 원고는 사용자가 제공합니다. 이 스킬은 검색 순위, 인용 증가, 매출을 보장하지 않으며 채팅 밖에서 원고를 자동 발행하지 않습니다.

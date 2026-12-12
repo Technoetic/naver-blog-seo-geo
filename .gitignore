@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# Keep personal measurement logs and copied answers outside public releases.
+/local/

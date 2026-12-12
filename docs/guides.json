@@ -1,0 +1,17 @@
+{
+  "reviewed": "2026-12-12",
+  "guides": {
+    "writing": {
+      "chars": 3174,
+      "sha256": "77e85d95d1ed1b3492c5f94e958ab964a841b65fb6de19c1683ee19658e5cb5b"
+    },
+    "exposure": {
+      "chars": 452,
+      "sha256": "ce87b1b2bb626afe7d4df721d88fa39a92f08759aaaf7176bcc2a3d612d3bc0c"
+    },
+    "citation": {
+      "chars": 489,
+      "sha256": "8bcb4614eb1cd5b9933f44014f8dfd55098b8ee22568af92410fe351e4e3a540"
+    }
+  }
+}
