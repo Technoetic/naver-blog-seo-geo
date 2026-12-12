@@ -1,5 +1,4 @@
 import contextlib
-import hashlib
 import importlib.util
 import io
 import os
@@ -16,6 +15,12 @@ NAME = "naver-blog"
 LEGACY = (NAME, "naver-review", "naver-measure")
 
 
+def released_skill(version, name):
+    # Git blobs from 39acd8e (v0.1.0) and 25a8a3a (v0.2.0), kept out of discovery.
+    data = (REPO / 'tests' / 'fixtures' / 'install' / version / (name + '.txt')).read_bytes()
+    return data.replace(b'\r\n', b'\n')
+
+
 class InstallTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -25,20 +30,16 @@ class InstallTests(unittest.TestCase):
         self.user = self.base / "account" / "skills" / "user"
         self.profiles = self.base / "profiles"
         self.current = b'unified current skill\n'
-        self.old = {name: (name + '\nversion one\n').encode() for name in LEGACY}
+        self.old = {name: released_skill('v0.1.0', name) for name in LEGACY}
         target = self.source / NAME
         target.mkdir(parents=True)
         (target / "SKILL.md").write_bytes(self.current)
         spec = importlib.util.spec_from_file_location("plugin_install", REPO / "install.py")
         self.installer = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.installer)
-        hashes = {name: hashlib.sha256(content).hexdigest() for name, content in self.old.items()}
-        override = patch.object(self.installer, "V010_HASHES", hashes)
-        override.start()
-        self.addCleanup(override.stop)
 
-    def sync(self, check=False):
-        self.installer.sync_skills(self.source, self.user, check=check)
+    def sync(self, check=False, **kwargs):
+        return self.installer.sync_skills(self.source, self.user, check=check, **kwargs)
 
     def seed(self, name, content):
         folder = self.user / name
@@ -75,6 +76,124 @@ class InstallTests(unittest.TestCase):
         self.sync()
         self.sync(check=True)
         self.assertEqual(list(self.user.iterdir()), [self.user / NAME])
+
+    def test_v020_upgrade_preserves_bytes_for_rollback(self):
+        original = released_skill('v0.2.0', NAME).replace(b'\n', b'\r\n')
+        path = self.seed(NAME, original)
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(check=True)
+        backup = self.sync()
+        self.assertEqual(path.read_bytes(), self.current)
+        self.assertEqual((backup / NAME / 'SKILL.md').read_bytes(), original)
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(restore=backup.name)
+        self.sync(uninstall=True)
+        self.sync(restore=backup.name)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_current_line_endings_are_accepted_without_rewriting(self):
+        for data in (self.current, self.current.replace(b'\n', b'\r\n')):
+            with self.subTest(newline=data[-2:]):
+                file = self.seed(NAME, data)
+                self.sync(check=True)
+                self.sync()
+                self.assertEqual(file.read_bytes(), data)
+                self.sync(uninstall=True)
+
+    def test_uninstall_and_restore_do_not_touch_other_skills(self):
+        self.assertIsNone(self.sync(uninstall=True))
+        self.assertFalse(self.user.exists())
+        other = self.seed('other', b'mine')
+        self.sync()
+        file = self.user / NAME / 'SKILL.md'
+        backup = self.sync(uninstall=True)
+        self.assertFalse(file.exists())
+        self.assertIsNone(self.sync(uninstall=True))
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(check=True)
+        self.sync(restore=backup.name)
+        self.sync(check=True)
+        self.assertFalse(backup.exists())
+        self.assertEqual(other.read_bytes(), b'mine')
+
+    def test_uninstall_refuses_modified_file_and_extras_even_on_current(self):
+        file = self.seed(NAME, self.current)
+        aux = self.seed('naver-measure', self.old['naver-measure'])
+        extra = file.parent / 'notes.txt'
+        extra.write_bytes(b'mine')
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(uninstall=True)
+        self.assertEqual(extra.read_bytes(), b'mine')
+        self.assertEqual(file.read_bytes(), self.current)
+        extra.unlink()
+        file.write_bytes(self.current + b'edited')
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(uninstall=True)
+        self.assertEqual(file.read_bytes(), self.current + b'edited')
+        self.assertTrue(aux.exists())
+
+    def test_uninstall_legacy_set_and_restore_stops_on_edited_backup(self):
+        for name, content in self.old.items():
+            self.seed(name, content)
+        backup = self.sync(uninstall=True)
+        self.assertFalse(any(self.user.iterdir()))
+        edited = backup / 'naver-review' / 'SKILL.md'
+        edited.write_bytes(b'custom')
+        with self.assertRaises(self.installer.InstallError):
+            self.sync(restore=backup.name)
+        self.assertFalse(any(self.user.iterdir()))
+        self.assertEqual(edited.read_bytes(), b'custom')
+        edited.write_bytes(self.old['naver-review'])
+        self.sync(restore=backup.name)
+        for name in LEGACY:
+            self.assertEqual((self.user / name / 'SKILL.md').read_bytes(), self.old[name])
+
+    def test_transfer_rolls_back_earlier_moves_on_later_failure(self):
+        for name, content in self.old.items():
+            self.seed(name, content)
+        real_rename = Path.rename
+        def fail_last(source, dest):
+            if source == self.user / 'naver-measure':
+                raise PermissionError("in use")
+            return real_rename(source, dest)
+        for uninstall in (False, True):
+            with self.subTest(uninstall=uninstall), patch.object(Path, 'rename', fail_last):
+                with self.assertRaises(PermissionError):
+                    self.sync(uninstall=uninstall)
+                for name in LEGACY:
+                    self.assertEqual((self.user / name / 'SKILL.md').read_bytes(), self.old[name])
+
+    def test_restore_rejects_unrelated_id_or_other_profile(self):
+        self.sync()
+        backup = self.sync(uninstall=True)
+        other = self.base / 'second' / 'skills' / 'user'
+        for user, identifier in ((other, backup.name), (self.user, '../' + backup.name)):
+            with self.assertRaises(self.installer.InstallError):
+                self.installer.sync_skills(self.source, user, check=False, restore=identifier)
+        self.assertTrue(backup.exists())
+        self.assertFalse(other.exists())
+
+    def test_command_line_lifecycle_with_real_skill_in_disposable_profile(self):
+        def invoke(*args):
+            return subprocess.run(
+                [sys.executable, '-B', str(REPO / "install.py"), "--skills-dir", str(self.user), *args],
+                capture_output=True, check=False,
+            )
+        self.assertEqual(invoke("--un").returncode, 2)
+        self.assertEqual(invoke("--check", "--uninstall").returncode, 2)
+        self.assertEqual(invoke("--check", "--restore", "000000000000").returncode, 2)
+        for name, content in self.old.items():
+            self.seed(name, content)
+        self.assertEqual(invoke().returncode, 0)
+        self.assertEqual(invoke("--check").returncode, 0)
+        self.assertEqual(list(self.user.iterdir()), [self.user / NAME])
+        self.assertEqual((self.user / NAME / "SKILL.md").read_bytes(),
+                         (REPO / "skills" / NAME / "SKILL.md").read_bytes())
+        removed = invoke("--uninstall")
+        self.assertEqual(removed.returncode, 0)
+        identifier = removed.stdout.split(b"--restore ")[1][:12].decode("ascii")
+        self.assertEqual(invoke("--restore", identifier).returncode, 0)
+        self.assertEqual(invoke("--check").returncode, 0)
 
     def test_check_never_writes(self):
         with self.assertRaises(self.installer.InstallError):
@@ -177,6 +296,34 @@ class InstallTests(unittest.TestCase):
             self.sync()
         self.assertEqual(file.read_bytes(), self.old["naver-review"])
         self.assertFalse((self.user / NAME).exists())
+
+    def test_check_after_publication_reports_intervening_edit_without_overwrite(self):
+        self.seed(NAME, self.old[NAME])
+        real_install = self.installer.install_new
+        def edit_after_publish(directory, content):
+            real_install(directory, content)
+            (directory / 'SKILL.md').write_bytes(b'edited')
+        with patch.object(self.installer, 'install_new', edit_after_publish):
+            with self.assertRaisesRegex(self.installer.InstallError, "Preserved previous contents"):
+                self.sync()
+        self.assertEqual((self.user / NAME / 'SKILL.md').read_bytes(), b'edited')
+        saved, = self.installer.backup_root(self.user).iterdir()
+        self.assertEqual((saved / NAME / 'SKILL.md').read_bytes(), self.old[NAME])
+
+    def test_partial_restore_rolls_back_on_collision(self):
+        for name, content in self.old.items():
+            self.seed(name, content)
+        backup = self.sync(uninstall=True)
+        real_rename = Path.rename
+        def late_writer(source, dest):
+            if source == backup / NAME:
+                self.seed('naver-review', b'new file')
+            return real_rename(source, dest)
+        with patch.object(Path, 'rename', late_writer), self.assertRaises(self.installer.InstallError):
+            self.sync(restore=backup.name)
+        self.assertEqual((self.user / 'naver-review' / 'SKILL.md').read_bytes(), b'new file')
+        for name, content in self.old.items():
+            self.assertEqual((backup / name / 'SKILL.md').read_bytes(), content)
 
     def test_cli_boundaries(self):
         with patch.object(self.installer, "SOURCE_ROOT", self.source):

@@ -2,3 +2,9 @@
 *.md text eol=lf
 *.py text eol=lf
 *.png binary
+*.txt text eol=lf
+*.jsonl text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
