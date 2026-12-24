@@ -49,6 +49,9 @@ class RunTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.base = Path(folder.name)
         self.out = self.base / "out"
+        pause = patch.object(trial, "PAUSE", 0)
+        pause.start()
+        self.addCleanup(pause.stop)
         self.requests = self.save("requests.jsonl", [{"id": f"a{n}", "kind": "새 글" if n < 4 else "숫자", "request": f"김치 담그기 {n}"} for n in range(6)])
 
     def save(self, name, rows):
@@ -87,13 +90,66 @@ class RunTest(unittest.TestCase):
         self.assertEqual(self.run_tool(ai)[1], report)
         self.assertEqual(len(ai.asked), 4)
 
-    def test_no_score_before_everything_is_there(self):
-        code, report, problems = self.run_tool(FakeAI(broken=["김치 담그기 3"]))
-        self.assertEqual((code, report), (1, ""))
-        self.assertIn("답 4개를 받지 못했습니다", problems)
-        self.assertIn("a3/1/with: OSError 모델이 답하지 않음", problems)
-        self.assertNotRegex(problems, r"[+−]\d")
+    def test_a_line_that_ends_inside_a_letter(self):
+        report = self.run_tool(FakeAI())[1]
+        for name in ("answers.jsonl", "judgements.jsonl"):
+            log = self.out / name
+            data = log.read_bytes().rstrip(b"\n")
+            letter = max(at for at, byte in enumerate(data) if byte >= 0xe0)  # The first of the three bytes of the last Korean letter.
+            log.write_bytes(data[:letter + 1])
+            ai = FakeAI()
+            with self.subTest(file=name):
+                self.assertEqual(self.run_tool(ai)[:2], (0, report))
+                self.assertEqual(len(ai.asked), 1)
+
+    def test_a_command_that_never_works_is_given_up_early(self):
+        """Without this, a missing login costs three calls for each of 1,200 answers before anybody hears of it."""
+        for options, calls in (((), 12), (("--workers", 1), 6)):
+            with self.subTest(options=options):
+                ai = FakeAI(broken=["김치"])
+                code, report, problems = self.run_tool(ai, *options)
+                self.assertEqual((code, report), (1, ""))
+                self.assertLessEqual(len(ai.asked), calls)
+                self.assertIn("답 24개를 받지 못했습니다. 연달아", problems)
+                self.assertIn("로그인", problems)
+                self.assertIn("with: OSError 모델이 답하지 않음", problems)
+                self.assertNotRegex(problems, r"답 \d+/24")
         self.assertEqual(self.run_tool(FakeAI())[0], 0)
+
+    def test_an_interrupted_run_asks_nothing_more(self):
+        class Slow(FakeAI):
+            def __call__(self, *given):
+                time.sleep(0.3)
+                return super().__call__(*given)
+
+        for broken in ((), ["김치"]):
+            with self.subTest(broken=broken), patch.object(trial, "wait", side_effect=KeyboardInterrupt):
+                ai = Slow(broken)
+                code, report, problems = self.run_tool(ai, "--workers", 2)
+            self.assertEqual((code, report), (1, ""))
+            self.assertLessEqual(len(ai.asked), 2)
+            self.assertIn("묻고 있던 것까지만", problems)
+            self.assertIn("이어서 합니다", problems)
+        self.assertEqual(self.run_tool(FakeAI())[0], 0)
+
+    def test_one_run_at_a_time_in_a_folder(self):
+        self.out.mkdir()
+        with trial.alone(self.out):
+            ai = FakeAI()
+            code, report, problems = self.run_tool(ai)
+        self.assertEqual((code, report, ai.asked), (1, "", []))
+        self.assertIn("다른 시험이 돌고 있습니다", problems)
+        self.assertEqual(self.run_tool(FakeAI())[0], 0)
+
+    def test_no_score_before_everything_is_there(self):
+        # Six failures stay under the limit of eight in a row, whatever the order in which the threads run.
+        code, report, problems = self.run_tool(FakeAI(broken=["김치 담그기 3"]), "--draws", 1)
+        self.assertEqual((code, report), (1, ""))
+        self.assertIn("답 10/12, 실패 2", problems.splitlines())
+        self.assertIn("답 2개를 받지 못했습니다. 같은 명령을", problems)
+        self.assertIn("a3/1/with: OSError 모델이 답하지 않음", problems)
+        self.assertNotRegex(problems, r"[+−-]\d|판정 \d+/")
+        self.assertEqual(self.run_tool(FakeAI(), "--draws", 1)[0], 0)
 
     def test_results_of_other_conditions_are_not_mixed(self):
         self.run_tool(FakeAI())
@@ -115,7 +171,7 @@ class RunTest(unittest.TestCase):
             code, _, problems = self.run_tool(ai, "--against", old, "--draws", 1)
         self.assertEqual(sum("옛 본문" in prompt for _, prompt in ai.asked), 6)
         self.assertEqual(code, 1)  # It finds no better answer and gives up: no judgement, no score.
-        self.assertIn("판정 12개를 받지 못했습니다", problems)
+        self.assertIn("판정 12개를 받지 못했습니다. 연달아", problems)
 
     def test_requests_with_a_question_for_review_are_right_or_wrong(self):
         self.requests = self.save("cases.jsonl", [{"id": f"c{n}", "prompt": f"김치 {n}", "review": f"양이 있는가 {n}?"} for n in range(3)])
@@ -152,6 +208,26 @@ class RunTest(unittest.TestCase):
             rows = [row for row in map(json.loads, lines) if row["test"] == 3]
         found = trial.gap([row["with"]["overall"] - row["without"]["overall"] for row in rows])
         self.assertEqual(found, "+0.10 (+0.04 ~ +0.15)")
+
+
+    def test_a_file_of_requests_with_a_mistake(self):
+        path = self.base / "mine.jsonl"
+        good = '{"id": "a", "request": "김치"}\n'
+        path.write_bytes(b"\xef\xbb\xbf" + (good + "\n" + good.replace('"a"', "2")).encode())  # Some editors put a mark in front.
+        self.assertEqual([row["id"] for row in trial.read_requests(path, None, None)], ["a", 2])
+        for bad in ('{"request": "김치"}', '{"id": "b"}', "[1]", '"김치"', "김치", '{"id": ["b"], "request": "김치"}', '{"id": "b", "request": 3}',
+                    '{"id": "b", "prompt": "김치", "review": null}'):
+            path.write_text(good + "\n" + bad, encoding="utf-8")
+            with self.subTest(bad=bad), self.assertRaisesRegex(trial.TrialError, "mine.jsonl의 3번째 줄"):
+                trial.read_requests(path, None, None)
+        for text in ("", good + good):
+            path.write_text(text, encoding="utf-8")
+            with self.subTest(text=text), self.assertRaisesRegex(trial.TrialError, "같은 id가 두 번"):
+                trial.read_requests(path, None, None)
+        path.write_bytes(good.encode("cp949"))
+        for read in (lambda: trial.read_requests(path, None, None), lambda: trial.read_text(path)):
+            with self.assertRaisesRegex(trial.TrialError, "UTF-8로 저장"):
+                read()
 
 
 class DocumentTest(unittest.TestCase):
