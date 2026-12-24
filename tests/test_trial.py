@@ -269,7 +269,7 @@ class TrialRecordTest(RecordCase):
                 f"셋째 시험의 구간을 98.3%로 넓혀도({signed(mean - wide)} – {signed(mean + wide)}) 0보다 위에 있습니다", f"새 글 {kinds['새 글']}건을 둘로 나누어",
                 f"맞는 답이 {right['v0.4.0']}건이고 네 번 모두 틀린 답은 없어 합격선을 넘었습니다. 시험한 본문은 {right['third test']}건이었습니다",
                 f"검토와 숫자 부탁 {kinds['검토와 상담'] + kinds['숫자']}건으로", f"맞는 답이 {right['v0.4.1']}건이고 네 번 모두 틀린 답은 없습니다",
-                f"묻는 부탁 {asked['a']}건의 답 {2 * asked['a']}개는 모두 네이버의 경고를", f"부탁 {asked['d']}건의 답 {2 * asked['d']}개는 모두 원문을",
+                f"묻는 부탁 {asked['a']}건의 답 {2 * asked['a']}개는 모두 네이버의 경고를 전했습니다", f"부탁 {asked['d']}건의 답 {2 * asked['d']}개는 모두 원문을",
                 f"세 시험의 부탁 {len(self.rows)}건과", f"새 글 {len(last)}건(둘째", f"맞는 답이 {MARK}건"):
             with self.subTest(sentence=sentence):
                 self.assertIn(sentence, self.page)
@@ -307,8 +307,20 @@ class TrialRecordTest(RecordCase):
         self.assertIn(f"셋째 비교 시험의 답 {4 * len(self.select(test=3)):,}개와 판정을 모두 공개했습니다", changes)
         guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
         self.assertIn(f"네 번 모두 맞다고 한 답이 {MARK}건 이상이고", guide)
-        lost = rounded(-statistics.mean(gaps(self.compared("discarded and v0.4.0"), sides=PAIR)))
-        self.assertIn(f"5점 만점에서 {lost}점이 떨어져 뺐습니다", guide)
+        discarded = self.compared("discarded and v0.4.0")
+        lost = rounded(-statistics.mean(gaps(discarded, sides=PAIR)))
+        self.assertIn(f"그런 부탁 {len(discarded)}건에서 잰 점수가 5점 만점에서 {lost}점이 떨어져 뺐습니다", guide)
+
+    def test_how_many_things_were_changed_after_the_test(self):
+        """Three places name the number. The two tables hold one line for each change."""
+        words = {3: "세", 5: "다섯", 8: "여덟"}
+        first = words[len(self.table(self.page, "고친 곳", "시험한 본문", "v0.4.0의 본문", "근거"))]
+        second = words[len(self.table(self.page, "고친 곳", "v0.4.0의 본문", "v0.4.1의 본문", "까닭"))]
+        self.assertEqual((first, second), ("다섯", "세"))
+        self.assertIn(f"v0.4.0에서 {first} 가지, v0.4.1에서 {second} 가지를 고쳤습니다", self.page)
+        for page, count in ((self.page, 3), (self.readme, 2)):
+            self.assertEqual(len(re.findall("여덟 가지", page)), count)
+            self.assertNotRegex(page, "여덟 곳")
 
 
 class OtherComparisonsTest(RecordCase):
@@ -337,6 +349,23 @@ class OtherComparisonsTest(RecordCase):
         self.assertEqual({row["id"][:4] + row["id"][-3:] for row in discarded}, {row["id"][:4] + row["id"][-3:] for row in published})
         parts = Counter(row["test"] for row in published)
         self.assertIn(f"메모 없이 글감만 준 새 글 {len(published)}건(둘째 시험의 {parts[2]}건, 셋째 시험의 {parts[3]}건)", self.page)
+        # Only the requests of the second test were answered again with the text of v0.4.0. The page has to say so and to give their result alone.
+        found = re.search(r"\*\*셋째 시험의 (\d+)건에는 v0\.4\.0으로 새로 받은 답 대신.*?새로 받은 (\d+)건만 보면 v0\.4\.1의 종합 점수 차이는 (\S+)점\((.+?)\), 사실 점수 차이는 (\S+)점\((.+?)\)", self.page)
+        self.assertEqual((int(found[1]), int(found[2])), (parts[3], parts[2]))
+        for question, difference, interval in (("overall", found[3], found[4]), ("truth", found[5], found[6])):
+            values = gaps([row for row in published if row["test"] == 2], question, PAIR)
+            self.check_gap(values, difference, interval)
+            self.assertGreater(number(interval.split(" – ")[1]), 0)  # "이것만으로도 합격선을 넘습니다"
+
+    def test_which_kinds_were_compared_again(self):
+        """A text that was changed after the trial was not held against the last one with every kind of request."""
+        kind = {(row["test"], row["id"]): row["kind"] for row in self.rows}
+        again = {check: {kind[row.get("test", 3), row["id"]] for row in self.compared(check)} for check in ("v0.4.0 and tested", "v0.4.1 and v0.4.0")}
+        self.assertEqual(again, {"v0.4.0 and tested": {"검토와 상담", "숫자"}, "v0.4.1 and v0.4.0": {"새 글"}})
+        for page in (self.page, self.readme):
+            self.assertIn("v0.4.0은 검토와 상담, 숫자 부탁으로, v0.4.1은 메모 없이 글감만 준 새 글로 견주었습니다. ", page)
+        self.assertIn("**메모를 보내고 부탁하는 글과 작은 일은 다시 견주지 않았고, v0.4.1에서는 검토와 상담, 숫자도 견주지 않았습니다.**", self.page)
+        self.assertIn("메모로 쓰는 글과 작은 일은 다시 견주지 않았습니다", self.readme)
 
     def test_the_small_tests(self):
         found = defaultdict(list)
@@ -409,6 +438,14 @@ class OtherComparisonsTest(RecordCase):
             post, _, below = answer.partition("올리기 전에:")
             warned += bool(below and re.search("바뀔 수|달라질 수|바뀌었을", post))
         self.assertIn(f"부탁 8건의 답 {len(fees)}개 가운데 {warned}개가 글쓴이가 말하지 않은 금액을 적었고, {warned}개 모두", self.page)
+        shaped = [key for key in asked if key[0] == "f" for answer in asked[key] if "올리기 전에:" in answer]
+        self.assertEqual((len(set(shaped)), len(shaped)), (3, 6))
+        for page in (self.page, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
+            self.assertIn("두 칸만", page)  # The example has to be a request that was really sent.
+            self.assertIn("답의 모양을 정해 준 부탁 세 건", page)
+        self.assertTrue(any("두 칸만" in row["request"] for row in self.compared("questions about v0.4.1")))
+        self.assertEqual(sum("AI 브리핑" not in answer for key, answers in asked.items() if key[0] == "a" for answer in answers), 1)
+        self.assertIn("한 개는 검색에서 빠질 수 있다고만 하고 AI 브리핑 인용은 말하지 않았습니다", self.page)
         for letter, words in (("a", "(기계|그대로 올리)[^\n]*(걸러|제외|빠)"), ("d", "원문[^\n]*저장")):
             for key, answers in asked.items():
                 if key[0] == letter:
@@ -428,7 +465,8 @@ class FixedRequestsTest(RecordCase):
         self.assertEqual(len(all_say("wrong", self.verdicts("discarded"))), 2)
         plain = [row for row in self.cases if (row["model"], row["skill"]) == (TERRA, "none")]
         marked = [{row["id"]: row["verdicts"] for row in plain}] + [{row["id"]: row["again"][name] for row in plain} for name in plain[0]["again"]]
-        self.assertEqual(len(marked), 6)
+        self.assertEqual(len(marked), 6)  # One more grading, beside a draft between two tests, is not in the file. The page says so.
+        self.assertIn("일곱 번 채점한 결과가", self.page)
         for verdict, cell in zip(("right", "wrong"), rows[-1][1:]):
             counts = [len(all_say(verdict, found)) for found in marked]
             self.assertEqual(cell, f"{min(counts)}건 – {max(counts)}건")
@@ -475,6 +513,15 @@ class ReadmeTest(RecordCase):
         self.assertIn(f"모두 {4 * len(chosen):,}번 고른 비율", self.readme)
         self.assertEqual(len(SKILL.read_text(encoding="utf-8")) // 1000, 15)
         self.assertIn("1만 5천여 자인 본문이 부탁과 함께 전해집니다", self.readme)
+
+    def test_the_example_names_what_was_made_up(self):
+        """The post in the README holds feelings that the memo does not. The list below it may only name real ones."""
+        memo, post, flaws = re.search(r"\*\*보낸 메모\*\*(.+?)\*\*받은 글\*\*(.+?)\*\*이 글에도 고칠 곳이 남아 있습니다\*\*(.+?)</details>", self.readme, re.S).groups()
+        named = re.findall("‘(.+?)’", re.search("^- 메모에 없는 느낌이.+$", flaws, re.M)[0])
+        self.assertEqual(len(named), 6)
+        for words in named:
+            self.assertIn(words, post)
+            self.assertNotIn(words, memo)
 
     def test_the_advice_follows_the_results(self):
         """The first table tells people when to use the skill. Each line needs its result in the data."""
