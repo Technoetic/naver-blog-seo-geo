@@ -43,5 +43,5 @@ PR을 올리면 GitHub Actions가 Windows, Mac, Linux에서 같은 시험을 돌
    python scripts/build_release.py ../release
    ```
 
-5. **릴리스를 초안으로 만들어 세 파일을 모두 올린 다음 공개합니다.** 공개한 릴리스는 파일과 태그를 바꿀 수 없게 해 두었습니다. 잘못 올렸다면 새 버전을 냅니다.
+5. **릴리스를 초안으로 만들어 세 파일을 모두 올린 다음 공개합니다.** v0.4.0부터는 공개한 릴리스의 파일과 태그를 바꿀 수 없게 해 두었습니다. 잘못 올렸다면 새 버전을 냅니다.
 6. **올린 파일을 확인합니다.** 공개하면 [Release files](https://github.com/Technoetic/naver-blog-seo-geo/actions/workflows/release-check.yml)가 태그에서 파일을 다시 만들어 올린 파일과 한 바이트씩 견줍니다. 실패하면 배포 파일이 태그의 내용과 다른 것이니 새 버전을 냅니다.

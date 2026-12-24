@@ -11,6 +11,7 @@ body:
     attributes:
       label: 무엇을 부탁하셨나요?
       options:
+        - 골라 주세요
         - 메모로 글 쓰기
         - 메모 없이 정보 글 쓰기
         - 문단이나 문장 고치기
@@ -26,6 +27,7 @@ body:
     attributes:
       label: 받은 답을 어떻게 하셨나요?
       options:
+        - 골라 주세요
         - 거의 그대로 썼다
         - 조금 고쳐서 썼다
         - 많이 고쳐서 썼다
@@ -49,6 +51,7 @@ body:
     attributes:
       label: 어디에서 쓰셨나요?
       options:
+        - 골라 주세요
         - Aside
         - Claude Code
         - Codex

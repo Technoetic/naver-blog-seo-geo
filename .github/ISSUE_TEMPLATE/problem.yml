@@ -11,6 +11,7 @@ body:
     attributes:
       label: 무엇을 하다가 막히셨나요?
       options:
+        - 골라 주세요
         - Aside에서 가져오기(Import)로 설치
         - Aside에 내용 붙여 넣기로 설치
         - 설치 프로그램(install.py)
@@ -31,6 +32,7 @@ body:
     attributes:
       label: 어떤 컴퓨터인가요?
       options:
+        - 골라 주세요
         - Windows 11
         - Windows 10
         - Mac
