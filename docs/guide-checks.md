@@ -12,8 +12,8 @@
 | `visibility` | [공개와 검색 허용 설정](https://help.naver.com/service/5593/contents/15555?lang=ko) | 전체 공개와 검색 허용이 켜져 있어야 검색에 나옴 |
 | `lowquality` | [저품질 블로그 의심](https://help.naver.com/service/5593/contents/10585?lang=ko) | ‘저품질 블로그’, ‘블로그 지수’는 네이버가 만든 개념이 아님 |
 | `rumors` | [블로그 검색의 잘못된 소문](https://m.blog.naver.com/naver_search/220760111725) | 글을 고쳤다고 불이익을 주지 않음 |
-| `limits` | [블로그 검색 제한 기준](https://help.naver.com/service/5626/contents/22928?lang=ko) | 지나친 키워드, 숨은 키워드, 빠진 대가 표시, 써 보지 않고 쓴 후기. 모든 글이 나온다고 보장하지는 않음 |
-| `writing` | [콘텐츠 작성 가이드](https://m.blog.naver.com/naver_search/224296857688) | 직접 겪은 과정과 실패, 사진의 핵심 내용을 글로도 쓰기, 정보가 바뀌면 예전 글 고치기 |
+| `limits` | [블로그 검색 제한 기준](https://help.naver.com/service/5626/contents/22928?lang=ko) | 지나친 키워드, 숨은 키워드, 빠진 대가 표시, 써 보지 않고 쓴 후기, 기계가 만든 것으로 의심되는 글. 모든 글이 나온다고 보장하지는 않음 |
+| `writing` | [콘텐츠 작성 가이드](https://m.blog.naver.com/naver_search/224296857688) | 직접 겪은 과정과 실패, 사진의 핵심 내용을 글로도 쓰기, 정보가 바뀌면 예전 글 고치기, AI가 기계적으로 생성·요약한 콘텐츠는 걸러질 가능성이 높음 |
 | `checklist` | [콘텐츠 작성 가이드 실전편](https://m.blog.naver.com/naver_search/224305800678) | 비교한 대안과 고른 까닭, 실제 결과, 사진의 핵심 내용을 글로도 쓰기 |
 | `ai` | [AI 활용 글의 검색 노출 정책](https://m.blog.naver.com/naver_search/223367781299) | AI를 썼다고 불이익은 없음, 썼다면 밝히라고 권함, 질 낮은 글을 찍어 내거나 비슷한 키워드만 되풀이하면 빠질 수 있음 |
 | `citation` | [AI 브리핑 인용수](https://help.naver.com/service/30056/contents/25217?lang=ko) | 누적과 이번 달 인용수를 블로그 프로필에서 봄 |

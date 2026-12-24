@@ -1,0 +1,47 @@
+name: Release files
+# A person uploads the files of a release. This builds them again from the tag and compares every byte.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to check, for example v0.4.1. Empty means the latest one.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Find the release
+        run: |
+          tag="${TAG:-$(gh release view --json tagName --jq .tagName)}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a version: $tag"; exit 1; }
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Build the files again from the tag
+        run: python scripts/build_release.py ../built --ref "$TAG"
+      - name: Download the published files
+        run: gh release download "$TAG" --dir ../published
+      - name: Compare them
+        run: |
+          (cd ../published && sha256sum *)
+          diff -r ../built ../published
+          echo "The files of $TAG are the ones that its tag gives."

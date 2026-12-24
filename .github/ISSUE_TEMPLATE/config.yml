@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 보안 문제 알리기
+    url: https://github.com/Technoetic/naver-blog-seo-geo/security/advisories/new
+    about: 다른 사람에게 먼저 알려지면 안 되는 문제는 여기로 보내 주세요. 관리자만 봅니다.
+  - name: 설치하는 방법
+    url: https://github.com/Technoetic/naver-blog-seo-geo/blob/main/docs/installation.md
+    about: 설치하지 못했다고 나올 때 할 일이 메시지마다 적혀 있습니다.

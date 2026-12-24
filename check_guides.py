@@ -58,6 +58,10 @@ def compare(guides, current):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        # A console that cannot show Korean gets \uXXXX instead of a crash.
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="스킬이 근거로 든 네이버 공식 안내의 본문이 바뀌었는지 Aside로 확인합니다.")
     parser.add_argument("--json", action="store_true", help="JSON 형식으로 출력")
     args = parser.parse_args(argv)

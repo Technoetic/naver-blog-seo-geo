@@ -9,7 +9,7 @@ Aside 데스크톱 앱에 `/naver-blog` 스킬을 넣는 방법입니다. 먼저
 | [3. 설치 프로그램](#installer) | 백업과 복구까지 명령으로 하고 싶을 때 | Python 3.9 이상 |
 
 > [!NOTE]
-> 메뉴 이름은 Aside 2.0.2651.161에 들어 있는 한국어 글자 파일과 [Aside 공식 도움말](https://docs.aside.com/help/connectors-and-skills)에서 옮겼습니다(2026년 12월 24일). 화면이 영어라면 괄호 안의 이름을 찾으세요. **Windows와 Mac에서 가져오기 단추를 직접 눌러 보는 시험은 아직 하지 못했습니다.** 화면이 설명과 다르거나 막히면 [이슈](https://github.com/Technoetic/naver-blog-seo-geo/issues)로 알려 주세요.
+> 메뉴 이름은 Aside 2.0.2651.161에 들어 있는 한국어 글자 파일과 [Aside 공식 도움말](https://docs.aside.com/help/connectors-and-skills)에서 옮겼습니다(2026년 12월 24일). 화면이 영어라면 괄호 안의 이름을 찾으세요. **Windows와 Mac에서 가져오기 단추를 직접 눌러 보는 시험은 아직 하지 못했습니다.** 화면이 설명과 다르거나 막히면 [이슈](https://github.com/Technoetic/naver-blog-seo-geo/issues/new/choose)로 알려 주세요.
 
 <a name="import"></a>
 
@@ -142,7 +142,7 @@ python3 install.py --restore 012345abcdef
 
 ### 설치 프로그램으로
 
-새 ZIP을 받아 압축을 풀고 [설치 명령](#installer)을 그대로 실행합니다. v0.1.0부터 v0.3.0까지의 스킬을 알아보고 새 버전으로 바꿉니다. v0.1.0에 따로 있던 `naver-review`와 `naver-measure`는 `naver-blog` 하나로 합칩니다. 이전 스킬은 지우지 않고 백업하며, 되돌릴 때 쓸 명령을 화면에 보여 줍니다.
+새 ZIP을 받아 압축을 풀고 [설치 명령](#installer)을 그대로 실행합니다. v0.1.0부터 v0.4.0까지의 스킬을 알아보고 새 버전으로 바꿉니다. v0.1.0에 따로 있던 `naver-review`와 `naver-measure`는 `naver-blog` 하나로 합칩니다. 이전 스킬은 지우지 않고 백업하며, 되돌릴 때 쓸 명령을 화면에 보여 줍니다.
 
 <a name="sync"></a>
 
@@ -171,6 +171,12 @@ Mac
 
 ```bash
 shasum -a 256 naver-blog-skill.zip
+```
+
+[GitHub CLI](https://cli.github.com)를 쓰신다면 이 저장소가 올린 그 파일이 맞는지도 확인할 수 있습니다. `v0.4.1` 자리에 받은 버전을 적습니다.
+
+```sh
+gh release verify-asset v0.4.1 naver-blog-skill.zip -R Technoetic/naver-blog-seo-geo
 ```
 
 Safari가 압축을 저절로 풀었다면 확인할 ZIP이 없을 수 있습니다. 이때는 다른 브라우저로 다시 받아 주세요. GitHub가 릴리스마다 자동으로 붙이는 `Source code (zip)`과 `Source code (tar.gz)`의 값은 `SHA256SUMS.txt`에 없습니다. 값을 확인하려면 `naver-blog-skill.zip`이나 `naver-blog-seo-geo-v`로 시작하는 ZIP을 받아 주세요.

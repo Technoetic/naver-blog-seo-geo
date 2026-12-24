@@ -22,6 +22,7 @@ RELEASED = {
     },
     "v0.2.0": {NAME: "55f885e0dbb24a981c4426a46eecd16f7f0b997f4c132bd185ad6e463368a05d"},
     "v0.3.0": {NAME: "df867a19905c57f68b12db683854fa32f8fb3e50710145f6aecdc5d5b320167d"},
+    "v0.4.0": {NAME: "12ffbb4970e2f7cf4deca4cc7e4624977741eabe3262aba29088e55d61e85689"},
 }
 # Every folder name a release has used.
 NAMES = tuple(dict.fromkeys(name for skills in RELEASED.values() for name in skills))
@@ -361,7 +362,7 @@ def explain(error, folder):
     return InstallError(what, folder or error.filename, f"{then}\n자세한 내용: {error}")
 
 
-def report(args, user, backup):
+def report(args, user, backup, made=False):
     """Say where things are now and give the exact line that undoes it."""
     again = COMMAND + (f" --account {args.account}" if args.account else
                        f' --skills-dir "{user}"' if args.skills_dir else "")
@@ -377,6 +378,8 @@ def report(args, user, backup):
     else:
         lines = [f"/{NAME} 설치를 마쳤습니다.", f"위치: {user / NAME}",
                  f"다음: Aside에서 새 채팅을 열고 /{NAME}를 입력한 뒤 Tab을 눌러 주세요."]
+        if made:
+            lines.insert(2, "적어 주신 폴더가 없어 새로 만들었습니다. Aside의 skills/user 폴더가 맞는지 확인해 주세요.")
         if backup:
             lines += [f"이전 스킬은 지우지 않고 백업했습니다: {backup}",
                       "이전 스킬로 돌아가려면 두 명령을 차례로 실행해 주세요.",
@@ -395,13 +398,19 @@ class Help(argparse.HelpFormatter):
         super().add_usage(usage, actions, groups, prefix)
 
 
+def folder(text):
+    if not text.strip():
+        raise argparse.ArgumentTypeError("폴더 이름이 비어 있습니다")  # Path("") would be the current folder.
+    return Path(text)
+
+
 def build_parser():
     parser = Parser(prog=COMMAND, description="네이버 블로그 스킬을 Aside에 설치합니다. 옵션으로 확인, 제거, 복구도 할 수 있습니다.",
                     allow_abbrev=False, add_help=False, formatter_class=Help)
     options = parser.add_argument_group("옵션")
     target = options.add_mutually_exclusive_group()
     target.add_argument("--account", metavar="u0", help="Aside 계정이 여러 개일 때 쓸 계정")
-    target.add_argument("--skills-dir", type=Path, metavar="폴더", help="스킬을 둘 skills/user 폴더를 직접 지정")
+    target.add_argument("--skills-dir", type=folder, metavar="폴더", help="스킬을 둘 skills/user 폴더를 직접 지정")
     action = options.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="아무것도 바꾸지 않고 설치 상태만 확인")
     action.add_argument("--uninstall", action="store_true", help="스킬을 백업 폴더로 옮겨 제거")
@@ -421,6 +430,7 @@ def main(argv=None):
     try:
         if user is None:
             user = account_skills(Path.home() / ".aside" / "u", args.account)
+        made = args.skills_dir is not None and not user.exists()
         backup = sync_skills(SOURCE_ROOT, user, check=args.check,
                              uninstall=args.uninstall, restore=args.restore)
     except (InstallError, OSError) as error:
@@ -431,7 +441,7 @@ def main(argv=None):
             error = explain(error, user)
         print(f"{heading}\n{error}", file=sys.stderr)
         return 1
-    report(args, user, backup)
+    report(args, user, backup, made)
     return 0
 
 

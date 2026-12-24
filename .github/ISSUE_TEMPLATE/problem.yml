@@ -1,0 +1,52 @@
+name: 안 되는 것
+description: 설치가 안 되거나, /naver-blog가 보이지 않거나, 도구가 멈출 때 알려 주세요.
+title: '안 돼요: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이슈는 누구나 볼 수 있습니다. 화면에 나온 글에 사용자 이름이나 메일 주소가 있으면 지우고 적어 주세요.
+  - type: dropdown
+    id: where
+    attributes:
+      label: 무엇을 하다가 막히셨나요?
+      options:
+        - Aside에서 가져오기(Import)로 설치
+        - Aside에 내용 붙여 넣기로 설치
+        - 설치 프로그램(install.py)
+        - 채팅창에서 /naver-blog 부르기
+        - 인용률 계산(measure.py)
+        - 다른 도구나 문서
+    validations:
+      required: true
+  - type: textarea
+    id: seen
+    attributes:
+      label: 어디까지 되었고, 화면에 무엇이 나왔나요?
+      placeholder: '예: 설정 > 기능 > 스킬까지 갔는데 가져오기 단추가 없어요. 대신 이런 메뉴가 보여요.'
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: 어떤 컴퓨터인가요?
+      options:
+        - Windows 11
+        - Windows 10
+        - Mac
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전
+      description: 받은 스킬의 버전과, Aside를 쓰신다면 Aside의 버전입니다. 모르면 비워 두셔도 됩니다.
+      placeholder: '예: 스킬 v0.4.1, Aside 2.0.2651.161'
+  - type: checkboxes
+    id: private
+    attributes:
+      label: 올리기 전에
+      options:
+        - label: 알리고 싶지 않은 내용과 다른 사람의 개인정보를 지웠습니다.
+          required: true

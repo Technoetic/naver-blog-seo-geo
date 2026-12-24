@@ -325,7 +325,9 @@ def _read(text):
     try:
         for record in _records(text, mark):
             rows.append(record)
-    except csv.Error:
+    except csv.Error as error:
+        if "field limit" in str(error):
+            raise ValueError(f"{len(rows) + 1}행의 한 칸에 글이 너무 많습니다(13만 자 넘음). 질문이나 주소만 남겨 주세요.") from None
         raise ValueError(f"{len(rows) + 1}행의 큰따옴표가 맞지 않습니다. 엑셀에서 파일을 열어 다시 저장해 주세요.") from None
     return rows[top] if rows else [], list(enumerate(rows, 1))[top + 1:]
 

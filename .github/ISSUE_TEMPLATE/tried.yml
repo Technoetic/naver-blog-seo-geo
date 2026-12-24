@@ -1,0 +1,64 @@
+name: 써 본 이야기
+description: 어떤 글을 부탁했고 얼마나 고쳐서 올렸는지 알려 주세요. 별로였다는 이야기도 좋습니다.
+title: '써 봤어요: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이슈는 누구나 볼 수 있습니다. **이름, 전화번호, 가게 매출처럼 알리고 싶지 않은 내용은 지우고 적어 주세요.** 비워 둬도 되는 칸은 건너뛰셔도 됩니다.
+  - type: dropdown
+    id: task
+    attributes:
+      label: 무엇을 부탁하셨나요?
+      options:
+        - 메모로 글 쓰기
+        - 메모 없이 정보 글 쓰기
+        - 문단이나 문장 고치기
+        - 제목이나 태그
+        - 올리기 전 검토
+        - 검색에 안 나오는 글
+        - 통계 숫자나 AI 인용률
+        - 다른 일
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: 받은 답을 어떻게 하셨나요?
+      options:
+        - 거의 그대로 썼다
+        - 조금 고쳐서 썼다
+        - 많이 고쳐서 썼다
+        - 쓰지 않았다
+    validations:
+      required: true
+  - type: textarea
+    id: changed
+    attributes:
+      label: 무엇을 고쳤나요? 쓰지 않았다면 왜 그랬나요?
+      placeholder: '예: 메모에 없는 말이 두 문장 있어서 지웠어요. 제목은 제 말투와 달라 다시 지었어요.'
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: 보낸 부탁과 받은 답
+      description: 보여 주셔도 괜찮은 만큼만 붙여 넣어 주세요.
+  - type: dropdown
+    id: host
+    attributes:
+      label: 어디에서 쓰셨나요?
+      options:
+        - Aside
+        - Claude Code
+        - Codex
+        - 다른 AI의 채팅창에 붙여 넣어서
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: 올리기 전에
+      options:
+        - label: 알리고 싶지 않은 내용과 다른 사람의 개인정보를 지웠습니다.
+          required: true
