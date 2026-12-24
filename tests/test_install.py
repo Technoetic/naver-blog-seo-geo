@@ -926,9 +926,12 @@ class InstallationPageTests(InstallerCase):
             self.assertIn(f"| {part} |", self.page)
 
     def test_unverified_steps_are_marked_and_sources_linked(self):
-        for text in ("https://docs.aside.com/help/connectors-and-skills", "https://docs.aside.com/help/devices",
-                     "가져오기 단추를 직접 눌러 보는 시험은 아직 하지 못했습니다", "바뀌는지는 확인하지 못했습니다"):
+        for text in ("https://docs.aside.com/help/connectors-and-skills", "https://docs.aside.com/help/devices", "바뀌는지는 확인하지 못했습니다"):
             self.assertIn(text, self.page)
+        # The two screens, and calling the installed skill, are named one by one until somebody has tried them.
+        self.assertIn("**가져오기(1번)와 붙여 넣기(2번) 화면을 직접 눌러 보는 시험, 설치한 새 스킬을 Aside에서 `/naver-blog`로 불러 보는 시험은 아직 하지 못했습니다.**", self.page)
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        self.assertIn("**가져오기 단추를 직접 눌러 보는 시험과, 설치한 새 스킬을 Aside에서 `/naver-blog`로 불러 보는 시험은 아직 하지 못했습니다.**", readme)
 
     def test_menu_names_stand_in_both_languages(self):
         # Aside follows the language of the computer. Somebody with a Korean screen never sees "Import".

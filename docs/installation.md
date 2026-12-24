@@ -9,7 +9,7 @@ Aside 데스크톱 앱에 `/naver-blog` 스킬을 넣는 방법입니다. 먼저
 | [3. 설치 프로그램](#installer) | 백업과 복구까지 명령으로 하고 싶을 때 | Python 3.9 이상 |
 
 > [!NOTE]
-> 메뉴 이름은 Aside 2.0.2651.161에 들어 있는 한국어 글자 파일과 [Aside 공식 도움말](https://docs.aside.com/help/connectors-and-skills)에서 옮겼습니다(2026년 12월 24일). 화면이 영어라면 괄호 안의 이름을 찾으세요. **Windows와 Mac에서 가져오기 단추를 직접 눌러 보는 시험은 아직 하지 못했습니다.** 화면이 설명과 다르거나 막히면 [이슈](https://github.com/Technoetic/naver-blog-seo-geo/issues/new/choose)로 알려 주세요.
+> 메뉴 이름은 Aside 2.0.2651.161에 들어 있는 한국어 글자 파일과 [Aside 공식 도움말](https://docs.aside.com/help/connectors-and-skills)에서 옮겼습니다(2026년 12월 24일). 화면이 영어라면 괄호 안의 이름을 찾으세요. **가져오기(1번)와 붙여 넣기(2번) 화면을 직접 눌러 보는 시험, 설치한 새 스킬을 Aside에서 `/naver-blog`로 불러 보는 시험은 아직 하지 못했습니다.** 설치 프로그램(3번)은 시험용 폴더에서 설치하고, 업데이트하고, 제거하고, 복구해 보았습니다. 화면이 설명과 다르거나 막히면 [이슈](https://github.com/Technoetic/naver-blog-seo-geo/issues/new/choose)로 알려 주세요.
 
 <a name="import"></a>
 
