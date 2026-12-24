@@ -1,18 +1,17 @@
-// Run with Aside CLI. Only fingerprints of the three public articles leave the tab.
-const pages = {
-  writing: 'https://m.blog.naver.com/naver_search/224296857688',
-  exposure: 'https://help.naver.com/service/23038/contents/14624?lang=ko',
-  citation: 'https://help.naver.com/service/30056/contents/25217?lang=ko',
-};
+// check_guides.py runs this with Aside CLI and puts "const pages = {key: url};" from docs/guides.json in front.
+// Only fingerprints of the public articles leave the tabs.
 const guides = {};
-for (const [name, url] of Object.entries(pages)) {
+// All tabs load at once: one after the other could pass the 120 s limit of a call.
+await Promise.all(Object.entries(pages).map(async ([name, url]) => {
   let tab;
   try {
     tab = await openTab(url);
     guides[name] = await tab.evaluate(async target => {
       const expected = new URL(target);
       const match = expected.pathname.match(/contents\/(\d+)$/);
-      const selector = match ? '#help-panel-' + match[1] + ' .se-main-container' : '.se-main-container';
+      // Help page: the panel of this article only. Blog post: current editor, or the older one (a cited post is from 2016).
+      const selector = match ? '#help-panel-' + match[1] + ' .se-main-container'
+        : '.se-main-container, .se_component_wrap.sect_dsc';
       let previous;
       for (let i = 0; i < 25; i++) {
         await new Promise(resolve => setTimeout(resolve, 350));
@@ -34,5 +33,5 @@ for (const [name, url] of Object.entries(pages)) {
   } finally {
     if (tab) await closeTab(tab).catch(() => {});
   }
-}
+}));
 console.log(JSON.stringify({guides}));

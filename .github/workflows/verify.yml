@@ -21,23 +21,41 @@ jobs:
             python: '3.14'
           - os: windows-latest
             python: '3.12'
+          # macos-latest waited 15 minutes for a computer and got none. The tools are plain Python, so Intel will do.
+          - os: macos-15-intel
+            python: '3.13'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    timeout-minutes: 12
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
+      # The update tests compare install.py with every released version, so the tags must be there.
+      REQUIRE_RELEASE_TAGS: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Test installer, migration, measurements, evaluation and reference checks
+      - name: Test the skill text, installer, measurements, evaluation, guides and release files
         run: python -m unittest discover -s tests -v
-      - name: Compare the two sample periods
-        run: python measure.py --csv examples/observations.csv
+      - name: Measure the sample record
+        run: python measure.py examples/observations.csv
       - name: Check the two sample responses
         run: python evaluate.py --responses examples/responses.sample.jsonl --id write-01 --id edit-01
       - name: Check the saved synthetic Korean trial
         run: python evaluate.py --responses evals/trial-v0.3.0.jsonl
+
+  # One check to require before a merge, whatever the list above looks like.
+  all-passed:
+    if: always()
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every computer passed
+        env:
+          RESULT: ${{ needs.verify.result }}
+        run: test "$RESULT" = success
