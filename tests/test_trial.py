@@ -84,7 +84,10 @@ class RecordCase(unittest.TestCase):
 
     def second_judge(self, **values):
         """How many requests, for how many the second judge put the answer with the skill first, and for how many the other one."""
-        chosen = {(row["test"], row["id"]) for row in self.select(**values)}
+        return self.second_judge_on(self.select(**values))
+
+    def second_judge_on(self, rows):
+        chosen = {(row["test"], row["id"]) for row in rows}
         votes = [liked(row) for row in self.compared("second judge") if (row["test"], row["id"]) in chosen]
         self.assertEqual(len(votes), len(chosen))
         return len(votes), sum(vote > .5 for vote in votes), sum(vote < .5 for vote in votes)
@@ -208,14 +211,23 @@ class TrialRecordTest(RecordCase):
                 self.assertEqual(statistics.mean(gaps(self.select(test=test, kind=kind))) > 0, above, (kind, test))
 
     def test_requests_that_count_ai_answers(self):
-        rows = self.table(self.page, "시험", "부탁", "종합 점수 차이", "고른 비율 (있음 / 없음 / 비슷)")
+        rows = self.table(self.page, "시험", "부탁", "종합 점수 차이", "고른 비율 (있음 / 없음 / 비슷)", "둘째 심사 모델 (있음 대 없음)")
+        asked = [row for row in self.select(kind="숫자") if "AI" in row["request"]]
         self.assertEqual([row[0] for row in rows], list(TESTS))
-        for name, count, gap, picked in rows:
+        for name, count, gap, picked, second in rows:
             with self.subTest(test=name):
-                chosen = [row for row in self.select(test=TESTS[name], kind="숫자") if "AI" in row["request"]]
+                chosen = [row for row in asked if row["test"] == TESTS[name]]
+                self.assertEqual(second, "{1}건 대 {2}건".format(*self.second_judge_on(chosen)))
                 self.assertEqual((count, picked.split(" / ")), (f"{len(chosen)}건", shares(chosen)))
                 self.check_pair(gaps(chosen), gap)
         self.assertIn(f"숫자 50건 가운데 {len(chosen)}건은 AI 답변에 내 글이 나온 횟수를 묻는 부탁입니다", self.page)
+        # Who reads that the skill is worth using here has to see what the second judge chose.
+        everything, last = self.second_judge_on(asked), self.second_judge_on(chosen)
+        for page, words in ((self.page, "세 시험을 합친 {0}건 가운데 {2}건에서 스킬이 없는 답을 골랐습니다"), (self.readme, "세 시험을 합친 {0}건 가운데 {2}건에서 스킬 없는 답을 골랐습니다"),
+                            ((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), "(세 시험을 합쳐 {1}건 대 {2}건)")):
+            self.assertIn(words.format(*everything), page)
+        self.assertIn("횟수를 묻는 부탁({1}건 대 {2}건)에서 차이가 컸습니다".format(*last), self.readme)
+        self.assertIn("[AI 답변에 내 글이 나온 횟수를 묻는 것](#kinds)에서도 {1}건 대 {2}건으로 차이가 컸습니다".format(*last), self.page)
         # The README says: twice the answer without the skill was picked more often, the last time nobody can tell.
         picked = [sum((Counter(row["picked"]) for row in self.select(test=test, kind="숫자") if "AI" in row["request"]), Counter()) for test in (1, 2, 3)]
         self.assertEqual([one["without"] > one["with"] for one in picked], [True, True, False])
@@ -409,7 +421,7 @@ class OtherComparisonsTest(RecordCase):
         for page in (self.page, self.readme, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
             self.assertIn("({1}건 대 {2}건)".format(*memo), page)
         parts = [self.second_judge(test=3, kind=kind) for kind in KINDS.values() if kind != "새 글"] + [topic]
-        self.assertGreater(memo[2] - memo[1], max(behind - ahead for _, ahead, behind in parts))  # "차이가 가장 컸습니다"
+        self.assertGreater(memo[2] - memo[1], max(behind - ahead for _, ahead, behind in parts))  # "특히", "훨씬 많이"
         self.assertGreater(memo[2] / memo[0], max(behind / count for count, _, behind in parts))
 
     def test_the_second_judge_and_the_length(self):
@@ -475,6 +487,9 @@ class FixedRequestsTest(RecordCase):
         self.assertIn(f"배포한 본문은 {cited[0]}건, 스킬이 없을 때는 {cited[1]}건입니다", self.page)
         self.assertIn(f"[점검용 요청 {len(self.CITING)}건]({RECORD}#fixed-requests)에서 모두 지켰습니다(스킬이 없으면 {cited[1]}건)", self.readme)
         self.assertEqual(cited[0], len(self.CITING))
+        before = len(all_say("right", self.verdicts("v0.3.0")) & set(self.CITING))
+        self.assertIn(f"v0.3.0의 스킬도 {before}건이었으니", self.page)
+        self.assertIn(f"{len(self.CITING)}건은 v0.3.0의 스킬도 {before}건을 맞혔다는", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_how_far_the_checker_can_be_trusted(self):
         """docs/evaluation.md compares evaluate.py with the verdicts. Change its rules and this table has to be counted again."""
