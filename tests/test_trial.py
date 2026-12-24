@@ -27,6 +27,10 @@ def number(text):
     return float(text.replace("−", "-"))
 
 
+def signed(value):
+    return f"{rounded(value):+}".replace("-", "−")
+
+
 def gaps(rows, question="overall"):
     return [row["with"][question] - row["without"][question] for row in rows]
 
@@ -136,6 +140,26 @@ class TrialRecordTest(unittest.TestCase):
                 self.assertEqual(count, f"{len(chosen)}건")
                 self.check_pair(gaps(chosen, "truth"), truth)
                 self.check_pair(gaps(chosen), overall)
+
+    def test_the_first_lines(self):
+        """Most people read no further than the result. Its numbers come from the third test, in this order."""
+        chosen = self.select(test=3)
+        section = re.search(r"^## 결과\n(.+?)^## ", self.page, re.M | re.S)[1].replace("95% 구간", "")
+        self.assertIn(f"부탁 {len(chosen)}건에서", section)
+        found = re.findall(r"[+−]?\d\.\d\d|\d+%", section)
+        self.check_gap(gaps(chosen), found[2], f"{found.pop(3)} – {found.pop(3)}")
+        scores = [str(rounded(statistics.mean(row[side]["overall"] for row in chosen))) for side in ("with", "without")]
+        kinds = [signed(statistics.mean(gaps(self.select(test=3, kind=kind)))) for kind in ("새 글", "검토와 상담", "작은 일", "숫자")]
+        self.assertEqual(found, [*scores, signed(statistics.mean(gaps(chosen))), *shares(chosen), *kinds,
+                                 signed(statistics.mean(gaps(chosen, "truth")))])
+
+    def test_the_sentences_in_the_readme(self):
+        chosen = self.select(test=3)
+        scores = [str(rounded(statistics.mean(row[side][question] for row in chosen)))
+                  for question in ("truth", "overall") for side in ("without", "with")]
+        self.assertEqual(re.findall(r"(\d\.\d\d)점", self.readme), scores)
+        self.assertIn(f"지어낸 부탁 {len(chosen)}건을", self.readme)
+        self.assertIn(f"모두 {4 * len(chosen):,}번 고른 비율", self.readme)
 
     def test_the_table_in_the_readme(self):
         rows = self.table(self.readme, "부탁", "건수", "스킬 **있는** 답을 고름", "스킬 **없는** 답을 고름", "비슷함")

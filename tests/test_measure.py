@@ -319,11 +319,13 @@ class AddressTests(FileCase):
         "https://search.naver.com/search.naver?query=herb", "https://www.google.com/search?q=url",
         "https://cr.naver.com/r?u=https%3A%2F%2Fblog.naver.com%2Fother_herb%2F9",
         "https://example.org/blog.naver.com/other_herb/9", "https://example.org/a,b.example.org/c",
-        "https://example.org/?q=blog.naver.com", "https://example.org/about.co/x",
+        "https://example.org/?q=blog.naver.com", "https://example.org/about.co/x", "https://search.app.example.org/x",
+        # The address names a post, and it is another one.
+        f"https://example.org/go?to={TARGET}4", f"{TARGET}4?ref={TARGET}", f"{TARGET}4?Redirect=Log&logNo=123",
     ]
     UNREAD = {
         "짧은 주소": [SHORT, "naver.me/abcd1234", "http://me2.do/x", "https://bit.ly/x", "https://share.google/x",
-                  "https://goo.gl/x", "https://g.co/kgs/x", "https://buly.kr/x"],
+                  "https://goo.gl/x", "https://g.co/kgs/x", "https://buly.kr/x", "https://search.app/x", "https://kko.to/x"],
         "인플루언서 홈": ["https://in.naver.com/example_herb", "https://in.naver.com/x/contents/internal/1",
                     "https://m.in.naver.com/example_herb"],
         "중간 주소": ["https://ader.naver.com/v1/abcd", "https://cr.shopping.naver.com/adcr.naver?x=1",
@@ -341,7 +343,8 @@ class AddressTests(FileCase):
                      "https://example.org/a/blog.naver.com/example_herb/123",
                      "https://www.google.com/amp/s/m.blog.naver.com/example_herb/123",
                      "https://example.org/#" + TARGET, "https://example.org/?" + TARGET,
-                     "https://example.org/share?u=" + SHORT],
+                     "https://example.org/share?u=" + SHORT, "https://example.org/?q=a+" + TARGET,
+                     "https://example.org/?q=a%20" + TARGET, "https://blog.naver.com/openapi/share?url=" + TARGET],
         "올바르지 않습니다": ["https://x@blog.naver.com/example_herb/123", "https://blog.naver.com:99999/example_herb/123",
                       "https://[blog.naver.com/example_herb/123"],
     }
@@ -422,6 +425,7 @@ class AddressTests(FileCase):
 
     def test_a_title_beside_an_address_is_not_another_source(self):
         for cell in (f"내 허브 글 {TARGET}", f"내 허브 글({TARGET})", f"[내 글] <{TARGET}>.", f"{TARGET}|",
+                     f"내 글「{TARGET}」", f"《{TARGET}》", f"{TARGET}!", f"{TARGET}，{OTHER}", f"{TARGET}、{OTHER}",
                      f"1. {OTHER}\n2. {TARGET}"):
             with self.subTest(cell=cell):
                 report = record({"출처 주소": cell})
@@ -433,7 +437,8 @@ class AddressTests(FileCase):
         for piece in (f" 내글:{bare}", f" 내글{bare}", f" 내글:www.{bare}", f" 1/{TARGET}", f" (2/3){TARGET}",
                       f" 글={TARGET}", f" 내글:{TARGET}", f" ttps://{bare}", f" http:/{bare}", f" ({bare})",
                       f" -{bare}", f" 2.{bare}", f" ②{bare}", f" - 2){bare}", f" 2.{TARGET}",
-                      f",{bare}", f";{TARGET}", f",{MOBILE}", TARGET, f"·{TARGET}", f"({TARGET})"):
+                      f",{bare}", f";{TARGET}", f",{MOBILE}", TARGET, f"·{TARGET}", f"({TARGET})",
+                      f"，{bare}", f"、{bare}", f"，{TARGET}", f"?utm_source=chatgpt.com{TARGET}"):
             with self.subTest(piece=piece):
                 report = record({"출처 주소": OTHER + piece})
                 self.assertEqual((report["posts"][0]["before"]["cited"], report["warnings"]), (1, []))
@@ -443,7 +448,8 @@ class AddressTests(FileCase):
                 (" 내글:naver.me/abcd1234", "naver.me/abcd1234", "짧은 주소"),
                 (" (출처:https://naver.me/abcd1234)", SHORT, "짧은 주소"),
                 (" 블로그(blog.naver.com)", "blog.naver.com", "글 번호"),
-                (f"/{bare}", f"{OTHER}/{bare}", "다른 주소 안에"),
+                (f"/{bare}", f"{OTHER}/{bare}", "다른 주소 안에"), (f"/{TARGET}", f"{OTHER}/{TARGET}", "다른 주소 안에"),
+                (f"+{bare}", f"{OTHER}+{bare}", "다른 주소 안에"), (f"+{TARGET}", f"{OTHER}+{TARGET}", "다른 주소 안에"),
                 (f"·{bare}", f"{OTHER}·{bare}", "다른 주소 안에"),
                 ("(naver.me/abcd1234)", f"{OTHER}(naver.me/abcd1234", "다른 주소 안에")):
             with self.subTest(piece=piece):
@@ -715,7 +721,8 @@ class ResultTests(FileCase):
         self.assertEqual([post[period][rate]["percent"] for period in ("before", "after")
                           for rate in ("valid_rate", "shown_rate")], [25, 40, 37.5, 50])
         self.assertEqual(post["change_pp"], dict(valid=12.5, shown=10))
-        self.assertEqual((post["mean_change_pp"], post["uneven_counts"]), (dict(valid=20, shown=12.5), True))
+        self.assertEqual((post["mean_change_pp"], post["uneven_counts"]),
+                         (dict(valid=20, shown=12.5), dict(valid=True, shown=True)))
         self.assertEqual((report["warnings"], report["notes"], post["left_out"]), ([], [], []))
         # Five questions, each checked twice before and twice after the edit.
         self.assertEqual([g[period]["attempts"] for g in report["groups"] for period in ("before", "after")], [2] * 10)
@@ -838,9 +845,9 @@ class ResultTests(FileCase):
                 post = only_post(*rows(*questions))
                 self.assertEqual(post["change_pp"], dict(valid=change, shown=change))
                 self.assertEqual(post["mean_change_pp"], dict(valid=mean, shown=mean))
-                self.assertIs(post["uneven_counts"], uneven)
+                self.assertEqual(post["uneven_counts"], dict(valid=uneven, shown=uneven))
                 text = self.show(*rows(*questions))
-                self.assertEqual("질문마다 센 횟수가 전과 후에 달라" in text, uneven)
+                self.assertEqual("질문마다 정상 확인 횟수가 전과 후에 달라서, 위의 변화에는" in text, uneven)
                 self.assertEqual("평균하면" in text, uneven)
         text = self.show(*rows(("하나", (2, 2), (8, 10)), ("둘", (1, 10), (0, 2))))
         self.assertIn("전후 변화: 표시 기준 +41.67%p(3/12 → 8/12) · 유효 기준 +41.67%p(3/12 → 8/12)\n", text)
@@ -851,20 +858,39 @@ class ResultTests(FileCase):
         rows = [{"질문": "하나", **CITED}, {"질문": "하나", **SILENT, **AFTER}, {"질문": "둘", **SILENT}, {"질문": "둘", **AFTER}]
         post = only_post(*rows)
         self.assertEqual(post["change_pp"], dict(valid=-50, shown=-100))
-        self.assertEqual((post["mean_change_pp"], post["uneven_counts"]), (dict(valid=-50, shown=None), True))
-        self.assertIn("평균하면 표시 기준 산출 불가 · 유효 기준 -50%p입니다.", self.show(*rows))
+        self.assertEqual((post["mean_change_pp"], post["uneven_counts"]),
+                         (dict(valid=-50, shown=None), dict(valid=False, shown=True)))
+        text = self.show(*rows)
+        self.assertIn("질문마다 AI 답변이 나온 횟수가 전과 후에 달라서, 표시 기준의 변화에는 그 차이도 섞여 있습니다.\n", text)
+        self.assertIn("평균하면 표시 기준 산출 불가입니다. 유효 기준은 그대로 보셔도 됩니다.\n", text)
+
+    def test_nobody_who_checked_evenly_is_told_to_check_more(self):
+        """The advice belongs to the checks. How often the AI answers is not in the hands of the reader."""
+        def show(*counts):
+            """valid checks and shown answers of two questions before and after the edit"""
+            return self.show(*({"질문": name, "메모": str(n), **(AFTER if late else {}), **({} if n < shown else SILENT)}
+                               for name, both in zip(("하나", "둘"), counts) for late, (valid, shown) in enumerate(both)
+                               for n in range(valid)))
+        advice = "횟수를 맞춰 더 확인하세요"
+        self.assertNotIn("평균하면", show(((3, 2), (3, 2)), ((3, 1), (3, 1))))
+        text = show(((3, 2), (3, 1)), ((3, 1), (3, 3)))
+        self.assertIn("표시 기준의 변화에는", text)
+        self.assertNotIn(advice, text)
+        text = show(((2, 1), (4, 1)), ((2, 1), (2, 1)))  # Only the checks differ.
+        self.assertIn("질문마다 정상 확인 횟수가 전과 후에 달라서, 유효 기준의 변화에는", text)
+        self.assertRegex(text, rf"평균하면 유효 기준 \S+입니다\. .+{advice}")
 
     def test_services_and_posts_are_not_compared_with_each_other(self):
         report = record(CITED, {**AFTER, "서비스": "ChatGPT"}, {**AFTER, "글 주소": TARGET + "4"})
         for post in report["posts"]:
             self.assertEqual([post[name] for name in ("change_pp", "mean_change_pp", "uneven_counts", "compared")],
-                             [None, None, False, None])
+                             [None, None, None, None])
 
     def test_nothing_in_common_gives_no_change(self):
         rows = [CITED, {**AFTER, "질문": "다른 질문"}, {**FAILED, "질문": "셋"}, {**FAILED, **AFTER, "질문": "셋"}]
         post = only_post(*rows)
         self.assertEqual((post["change_pp"], post["mean_change_pp"], post["uneven_counts"], post["compared"]),
-                         (None, None, False, {"conditions": 0}))
+                         (None, None, None, {"conditions": 0}))
         self.assertEqual([item["valid_in"] for item in post["left_out"]], ["before", "after", None])
         text = self.show(*rows)
         self.assertIn("정상 확인한 것이 없어 비교하지 않았습니다", text)
@@ -1023,7 +1049,7 @@ class CrossCheckTests(unittest.TestCase):
                     for period in ("before", "after"))
         pairs = [[self.count([row for row in rows if row["period"] == period and condition(row) == key])
                   for period in ("before", "after")] for key in both]
-        shares = []
+        uneven = {}
         for name, place in (("valid", 2), ("shown", 3)):
             top = new[4] * old[place] - old[4] * new[place]
             self.assertEqual(post["change_pp"][name], self.percent(top, old[place] * new[place]))
@@ -1033,9 +1059,9 @@ class CrossCheckTests(unittest.TestCase):
                 size = first[place] * last[place]
                 top, bottom = top * size + (last[4] * first[place] - first[4] * last[place]) * bottom, bottom * size
             self.assertEqual(post["mean_change_pp"][name], self.percent(top, bottom * len(known)))
-            if old[place] and new[place]:
-                shares += [Fraction(first[place], old[place]) == Fraction(last[place], new[place]) for first, last in pairs]
-        self.assertIs(post["uneven_counts"], not all(shares))
+            uneven[name] = bool(old[place] and new[place]) and any(
+                Fraction(first[place], old[place]) != Fraction(last[place], new[place]) for first, last in pairs)
+        self.assertEqual(post["uneven_counts"], uneven)
 
     def check_text(self, report):
         """The printed totals have to show the numbers of --json, period by period."""
@@ -1046,7 +1072,9 @@ class CrossCheckTests(unittest.TestCase):
             used = [post[period] for period in ("before", "after", "single") if post[period]]
             for line, name in zip(lines, ("shown", "valid")):
                 self.assertEqual(re.findall(r"(\d+)/(\d+) = ", line), [(str(r["cited"]), str(r[name])) for r in used])
-        self.assertEqual(text.count("평균하면"), sum(post["uneven_counts"] for post in report["posts"]))
+        uneven = [post["uneven_counts"] or {"valid": False, "shown": False} for post in report["posts"]]
+        self.assertEqual(text.count("평균하면"), sum(any(found.values()) for found in uneven))
+        self.assertEqual(text.count("횟수를 맞춰 더 확인하세요"), sum(found["valid"] for found in uneven))
 
     def test_random_records(self):
         rng = random.Random(20261224)

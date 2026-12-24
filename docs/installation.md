@@ -83,6 +83,10 @@ python3 install.py --account u0 --check
 
 ### 제거하고 복구하기
 
+Python이 없으면 Aside의 **설정 > 기능 > 스킬**(Settings > Capabilities > Skills)에서 `naver-blog` 옆의 옵션 단추를 누르고 **삭제**(Delete)를 고릅니다. 파일까지 지워지니 직접 고친 내용은 먼저 다른 곳에 옮겨 적어 두세요. 이 메뉴도 직접 눌러 보지는 못했습니다. 메뉴가 보이지 않으면 [업데이트하기](#update)에 적힌 스킬 폴더를 바탕 화면 같은 곳으로 옮기면 됩니다.
+
+설치 프로그램으로는 아래 명령을 씁니다.
+
 ```powershell
 py -3 install.py --uninstall
 py -3 install.py --restore 012345abcdef

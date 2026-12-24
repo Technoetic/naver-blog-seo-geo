@@ -116,27 +116,27 @@ def _changes(before, after):
 
 
 def _alone(pairs):
-    """Average the changes of single conditions, and say whether other numbers of checks touch the total.
+    """Average the changes of single conditions, and say which totals are touched by other numbers of checks.
 
     A question that was checked more often after the edit pulls the total towards its own rate. The
     total can then rise although no question has risen.
     """
-    mean, uneven = {}, False
+    mean, uneven = {}, {}
     for key in ("valid", "shown"):
         before, after = (sum(pair[period][key] for pair in pairs) for period in ("before", "after"))
-        uneven = uneven or any(pair["before"][key] * after != pair["after"][key] * before for pair in pairs)
+        uneven[key] = any(pair["before"][key] * after != pair["after"][key] * before for pair in pairs)
         changes = [_percent(pair["after"]["cited"], pair["after"][key])
                    - _percent(pair["before"]["cited"], pair["before"][key])
                    for pair in pairs if pair["before"][key] and pair["after"][key]]
         mean[key] = _round(sum(changes) / len(changes)) if changes else None
-    return {"mean_change_pp": mean if pairs else None, "uneven_counts": uneven}
+    return {"mean_change_pp": mean if pairs else None, "uneven_counts": uneven if pairs else None}
 
 
 # ---- Addresses --------------------------------------------------------------------------------
 
 BLOG_HOSTS = ("blog.naver.com", "m.blog.naver.com")
 SHORT_HOSTS = ("naver.me", "me2.do", "m.site.naver.com", "bit.ly", "t.co", "tinyurl.com", "han.gl",
-               "url.kr", "vo.la", "buly.kr", "goo.gl", "g.co", "share.google")
+               "url.kr", "vo.la", "buly.kr", "goo.gl", "g.co", "share.google", "search.app", "kko.to")
 HOME_HOSTS = ("in.naver.com", "m.in.naver.com")  # Pages of a Naver influencer.
 # Links that only count a click and pass the reader on: Naver services and the result links of Google.
 HOPS = re.compile(r"(?:cr\d*|cc|adcr|ader|link|l|url)\.(?:[\w-]+\.)?naver\.com/"
@@ -147,8 +147,10 @@ INNER = re.compile(r"blog\.naver\.com/.*", re.I)
 HOST = r"(?<![a-z0-9_.-])(?:www\.)?(?:{})".format("|".join(map(re.escape, BLOG_HOSTS + SHORT_HOSTS + HOME_HOSTS)))
 NESTED = re.compile(HOST + "/", re.I)
 # Spaces and bars part addresses. A comma can belong to one, so it parts only in front of the next. A
-# second https:// begins another address, except behind a mark that makes it a part of the first.
-GAPS = re.compile(r"[|｜\s]+|[,;](?=(?:[\w-]+\.)+[a-z]{2,}/)|(?<![/=?&#])(?=https?://)", re.I)
+# second https:// begins another address, except behind a mark that makes it a part of the first. Such a
+# mark can be written as %20 or %2C, while the letters of Korean words begin at %80.
+GAPS = re.compile(r"[|｜\s]+|[,;，、](?=(?:[\w-]+\.)+[a-z]{2,}/)"
+                  r"|(?<![/=?&#+])(?<!%[02][0-9a-f])(?=https?://)", re.I)
 MARKS = re.compile(r"[\W_]*(?:\d{1,2}[.)][\W_]*)?")  # A bracket, a dash or the number of a list.
 ADDRESS = re.compile(r"https?://.|(?:[\w-]+\.)+[a-z]{2,}(?:[/?#:]|$)", re.I)
 BEGINS = re.compile(rf"https?://|{HOST}(?![\w.-])", re.I)  # An address behind a title that touches it.
@@ -196,23 +198,26 @@ def locate(text):
         odd = parts.username is not None or parts.port not in (None, 80, 443)
     except ValueError:
         return None, None, "broken"
+    values = [unquote(parts.path), unquote(parts.fragment),
+              *(text for pair in parse_qsl(parts.query, keep_blank_values=True) for text in pair)]
+    nested = any(map(NESTED.search, values))
     if host in BLOG_HOSTS:
         blog, number = _post(parts)
-        return (blog, None, "broken") if odd else (blog, number, None if number else "number")
+        if odd:
+            return blog, None, "broken"
+        return (None, None, "inside") if nested and not number else (blog, number, None if number else "number")
     if host in SHORT_HOSTS:
         return None, None, "short"
     if host in HOME_HOSTS:
         return None, None, "influencer"
     if host.endswith(".blog.me"):  # The old address of a blog.
         return None, None, "number"
-    values = [unquote(parts.path), unquote(parts.fragment),
-              *(text for pair in parse_qsl(parts.query, keep_blank_values=True) for text in pair)]
     inner = {_post(urlsplit("https://" + found[0])) for found in map(INNER.search, values) if found}
     hop = HOPS.match(host + parts.path)
     if len(inner) == 1:
         blog, number = inner.pop()
         return blog, number, None if hop and number else "inside"
-    return None, None, "hop" if hop else "inside" if inner or any(map(NESTED.search, values)) else None
+    return None, None, "hop" if hop else "inside" if inner or nested else None
 
 
 def _addresses(cell):
@@ -223,7 +228,7 @@ def _addresses(cell):
         begin = BEGINS.search(piece)
         if begin and not ADDRESS.match(piece[:begin.start()]):
             piece = piece[begin.start():]
-        piece = piece.rstrip(">)]}\"'”’.,;")
+        piece = piece.rstrip(">)]}\"'”’.,;，、!！」』》〉】")
         if ADDRESS.match(piece):
             found.append(piece)
     return list(dict.fromkeys(found))
@@ -549,7 +554,7 @@ def _posts(checks, matched):
         paired = results["before"] and results["after"]
         result.append({
             "target_url": post, "service": service, **results,
-            **(_comparison(own) if paired else {"change_pp": None, "mean_change_pp": None, "uneven_counts": False,
+            **(_comparison(own) if paired else {"change_pp": None, "mean_change_pp": None, "uneven_counts": None,
                                                 "compared": None, "left_out": []}),
             "unread_addresses": sum(len(check.unread) for check in own),
             "questions": questions,
@@ -703,11 +708,16 @@ def _change_lines(post):
             f"{name} {_delta(change[key])}({before['cited']}/{before[key]} → {after['cited']}/{after[key]})"
             for name, key in (("표시 기준", "shown"), ("유효 기준", "valid")))
         yield f"    질문·기기·로그인을 똑같이 적었고 전과 후에 모두 정상 확인한 {compared['conditions']}가지만 비교했습니다."
-        if post["uneven_counts"]:
-            mean = post["mean_change_pp"]
-            yield "    질문마다 센 횟수가 전과 후에 달라서, 위의 변화에는 그 차이도 섞여 있습니다."
-            yield (f"    질문마다 변화를 따로 구해 평균하면 표시 기준 {_delta(mean['shown'])} · 유효 기준 {_delta(mean['valid'])}입니다. "
-                   "위와 많이 다르면 횟수를 맞춰 더 확인하세요.")
+        uneven = post["uneven_counts"]
+        means = [f"{name} {_delta(post['mean_change_pp'][key])}"
+                 for name, key in (("표시 기준", "shown"), ("유효 기준", "valid")) if uneven[key]]
+        if means:
+            where = "위" if len(means) > 1 else "유효 기준" if uneven["valid"] else "표시 기준"
+            # How often the AI answers cannot be planned. Only the checks can be evened out.
+            counted, advice = (("정상 확인", "위와 많이 다르면 횟수를 맞춰 더 확인하세요.") if uneven["valid"] else
+                               ("AI 답변이 나온", "유효 기준은 그대로 보셔도 됩니다."))
+            yield f"    질문마다 {counted} 횟수가 전과 후에 달라서, {where}의 변화에는 그 차이도 섞여 있습니다."
+            yield f"    질문마다 변화를 따로 구해 평균하면 {' · '.join(means)}입니다. {advice}"
     else:
         yield "  전후 변화: 질문·기기·로그인을 똑같이 적고 전과 후에 모두 정상 확인한 것이 없어 비교하지 않았습니다."
     where = {"before": "전에만 정상 확인", "after": "후에만 정상 확인", None: "정상 확인 없음"}
