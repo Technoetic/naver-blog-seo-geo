@@ -751,6 +751,28 @@ class MessageTests(InstallerCase):
         self.assertIn(f"위치: {self.user / NAME}\n", message)
         self.assertEqual(message.count(f'--skills-dir "{self.user}"'), 2)
 
+    def test_a_folder_that_was_not_there_is_mentioned(self):
+        # A mistyped folder would otherwise look like a finished installation.
+        hint = "적어 주신 폴더가 없어 새로 만들었습니다"
+        code, message, _ = self.command("--skills-dir", self.user)
+        self.assertEqual(code, 0)
+        self.assertIn(hint, message.splitlines()[2])
+        self.assertNotIn(hint, self.command("--skills-dir", self.user)[1])
+        for option in ("--check", "--uninstall"):
+            self.assertNotIn(hint, self.command("--skills-dir", self.user, option)[1])
+
+    def test_an_empty_folder_name_is_not_the_current_folder(self):
+        here = self.base / "here"
+        here.mkdir()
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(here)
+        for empty in ("", " ", "\t"):
+            with self.subTest(empty=empty):
+                code, _, message = self.command("--skills-dir", empty)
+                self.assertNotEqual(code, 0)
+                self.assertIn("폴더 이름이 비어 있습니다", message)
+        self.assertEqual(list(here.iterdir()), [])
+
     def test_places_that_cannot_hold_skills_are_refused(self):
         file = self.base / "file"
         file.write_bytes(b"mine")

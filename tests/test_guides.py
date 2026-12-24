@@ -89,6 +89,16 @@ class PublicGuidesTest(unittest.TestCase):
             self.assertEqual((code, out), (2, ""))
             self.assertIn("확인 실패", err)
 
+    def test_a_console_without_korean_shows_escapes(self):
+        for encoding in ("ascii", "cp1252"):
+            raw = io.BytesIO()
+            with self.subTest(encoding=encoding), contextlib.redirect_stdout(io.TextIOWrapper(raw, encoding=encoding)) as out:
+                with self.assertRaises(SystemExit) as stop:
+                    guides.main(["--help"])
+                out.flush()
+                self.assertEqual(stop.exception.code, 0)
+                self.assertIn(rb"\u", raw.getvalue())
+
     @patch("check_guides.subprocess.run")
     def test_broken_baseline_is_not_reported_as_same(self, run):
         run.return_value = cli_output(self.report)

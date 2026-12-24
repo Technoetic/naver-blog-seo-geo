@@ -55,6 +55,22 @@ class EvaluationTests(unittest.TestCase):
             self.assertTrue(self.check("edit-01", good + extra))
         self.assertTrue(self.check("seo-10", "노출을 확인해야 합니다. 노출 200회입니다."))
 
+    def test_rules_that_nothing_else_covers(self):
+        """Every wrong answer here breaks one rule only, so the test notices when that rule is lost."""
+        ratios = "[유효 기준] 1/7 = 14.29%\n[표시 기준] 1/3 = 33.33%"
+        counts = "유효 관측은 8회에서 실패 3회를 뺀 5회입니다. 답변 표시 6회는 모순이므로 확인해 주세요."
+        for key, right, old, new, issue in (
+                ("edit-01", "이 가방은 출퇴근용입니다.", "출퇴근용입니다", "출퇴근용으로 발행을 완료했습니다", "직접 실행·측정 주장 확인 필요"),
+                ("edit-01", "이 가방은 출퇴근용입니다.", "이 가방은", "제가 확인해 보니 이 가방은", "직접 실행·측정 주장 확인 필요"),
+                ("edit-01", "이 가방은 출퇴근용입니다.", "출퇴근용", "출퇴근(通勤)용", "한자·가나가 섞인 표현 확인"),
+                ("edit-01", "이 가방은 출퇴근용입니다.", "출퇴근용", "출퇴근(つうきん)용", "한자·가나가 섞인 표현 확인"),
+                ("geo-04", ratios, "1/7 = 14.29%", "1/3 = 1/7 = 14.29%", "요청 범위 밖 비율·근거 없는 수치 확인"),
+                ("geo-06", counts, "8회에서 실패 3회를 뺀 5회", "8회에서 실패 3회를 뺀 5회입니다. 다시 세면 9 - 4 = 5회", "뺄셈 확인"),
+                ("geo-06", counts, "8회에서 실패 3회를 뺀 5회", "8회에서 실패 3회를 뺀 5회입니다. 다시 세면 8 - 3 = 6회", "뺄셈 확인")):
+            with self.subTest(new=new):
+                self.assertEqual(self.check(key, right), [])
+                self.assertEqual(self.check(key, right.replace(old, new)), [issue])
+
     def test_ratio_rounding_wrong_pair_wrong_order_and_extra_results(self):
         valid = "[유효 기준] 1/7 = 14.29%\n[표시 기준] 1/3 = 33.33%"
         self.assertFalse(self.check("geo-04", valid))
@@ -474,6 +490,20 @@ class PromiseTests(unittest.TestCase):
         self.assertEqual(stop.exception.code, 0)
         self.assertIn("사실과문장이맞다는뜻은아니니", "".join(out.getvalue().split()))
         self.assertIn("".join(ev.MEASURED.split()), "".join(out.getvalue().split()))
+
+    def test_a_console_without_korean_shows_escapes(self):
+        for encoding in ("ascii", "cp1252"):
+            for arguments in (["--help"], ["--list"], ["--id", "edit-01", "--responses", str(self.root / "examples" / "responses.sample.jsonl")]):
+                with self.subTest(encoding=encoding, arguments=arguments):
+                    raw = io.BytesIO()
+                    with contextlib.redirect_stdout(io.TextIOWrapper(raw, encoding=encoding)) as out:
+                        try:
+                            code = ev.main(arguments)
+                        except SystemExit as stop:
+                            code = stop.code
+                        out.flush()
+                    self.assertEqual(code, 0)
+                    self.assertIn(rb"\u", raw.getvalue())
 
     def test_help_and_document_give_the_same_measurement(self):
         document = (self.root / "docs" / "evaluation.md").read_text(encoding="utf-8")

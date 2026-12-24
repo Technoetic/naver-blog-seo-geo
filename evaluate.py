@@ -688,6 +688,10 @@ def evaluate(cases, answers):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        # A console that cannot show Korean gets \uXXXX instead of a crash.
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="제공한 응답을 자동 점검합니다. 정성 검토는 별도입니다.", epilog=MEANING + " " + MEASURED)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list", action="store_true", help="평가용 요청 보기")

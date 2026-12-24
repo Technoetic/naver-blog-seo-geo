@@ -558,6 +558,12 @@ class FileTests(FileCase):
         text = korean({}, {"질문": "둘"}).replace("질문 하나", '"질문" 하나')
         self.assertIn("2행의 큰따옴표", fail_cli(self.save(text)))
 
+    def test_a_whole_answer_pasted_into_one_cell(self):
+        # The csv module stops at 131,072 characters. That is not a broken quote.
+        message = fail_cli(self.save(korean({}, {"질문": "가" * 131_073})))
+        self.assertIn("3행의 한 칸에 글이 너무 많습니다", message)
+        self.assertNotIn("큰따옴표", message)
+
     def test_the_blank_form_asks_for_the_first_row(self):
         self.assertIn("첫 줄 아래에 기록이 없습니다", fail_cli(str(FORM)))
 
