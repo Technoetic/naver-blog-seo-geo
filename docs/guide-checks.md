@@ -8,21 +8,22 @@
 
 | 이름 | 공식 안내 | 바뀌면 다시 볼 스킬 문장 |
 | --- | --- | --- |
-| `missing` | [글이 검색에 안 보일 때](https://help.naver.com/service/5593/contents/9564?lang=ko) | 24시간 안에 반영, 계속 안 나올 때 제보, 반영을 보장하지 않고 답장도 없음 |
+| `missing` | [글이 검색에 안 보일 때](https://help.naver.com/service/5593/contents/9564?lang=ko) | 24시간 안에 반영, 계속 안 나올 때 제보, 반영을 보장하지 않고 답장도 없음. 같은 글이 두 곳에 있으면 빠질 수 있음 |
 | `visibility` | [공개와 검색 허용 설정](https://help.naver.com/service/5593/contents/15555?lang=ko) | 전체 공개와 검색 허용이 켜져 있어야 검색에 나옴 |
 | `lowquality` | [저품질 블로그 의심](https://help.naver.com/service/5593/contents/10585?lang=ko) | ‘저품질 블로그’, ‘블로그 지수’는 네이버가 만든 개념이 아님 |
 | `rumors` | [블로그 검색의 잘못된 소문](https://m.blog.naver.com/naver_search/220760111725) | 글을 고쳤다고 불이익을 주지 않음 |
-| `limits` | [블로그 검색 제한 기준](https://help.naver.com/service/5626/contents/22928?lang=ko) | 지나친 키워드, 숨은 키워드, 빠진 대가 표시, 써 보지 않고 쓴 후기 |
+| `limits` | [블로그 검색 제한 기준](https://help.naver.com/service/5626/contents/22928?lang=ko) | 지나친 키워드, 숨은 키워드, 빠진 대가 표시, 써 보지 않고 쓴 후기. 모든 글이 나온다고 보장하지는 않음 |
 | `writing` | [콘텐츠 작성 가이드](https://m.blog.naver.com/naver_search/224296857688) | 직접 겪은 과정과 실패, 사진의 핵심 내용을 글로도 쓰기, 정보가 바뀌면 예전 글 고치기 |
 | `checklist` | [콘텐츠 작성 가이드 실전편](https://m.blog.naver.com/naver_search/224305800678) | 비교한 대안과 고른 까닭, 실제 결과, 사진의 핵심 내용을 글로도 쓰기 |
 | `ai` | [AI 활용 글의 검색 노출 정책](https://m.blog.naver.com/naver_search/223367781299) | AI를 썼다고 불이익은 없음, 썼다면 밝히라고 권함, 질 낮은 글을 찍어 내거나 비슷한 키워드만 되풀이하면 빠질 수 있음 |
 | `citation` | [AI 브리핑 인용수](https://help.naver.com/service/30056/contents/25217?lang=ko) | 누적과 이번 달 인용수를 블로그 프로필에서 봄 |
-| `exposure` | [검색 노출 분석](https://help.naver.com/service/23038/contents/14624?lang=ko) | 글별 검색 노출과 유입을 보는 곳. [검색 유입률 계산](measurement.md) 설명도 함께 확인 |
+| `exposure` | [검색 노출 분석](https://help.naver.com/service/23038/contents/14624?lang=ko) | 글별 검색 노출과 유입을 보는 곳, 이미지 검색과 다음 검색은 노출에 들지 않음. [검색 유입률 계산](measurement.md) 설명도 함께 확인 |
 
 ### 이 도구가 확인하지 않는 것
 
 - **공정거래위원회 심사지침:** 스킬이 링크하지만 네이버 안내가 아니라서 뺐습니다. 국가법령정보센터에서 직접 확인하세요.
 - **AI 서비스의 수집 차단:** 근거가 안내문이 아니라 네이버 블로그의 `robots.txt`입니다. 직접 열어 확인하세요.
+- **스킬이 링크하지 않은 근거 세 편:** [블로그 통계의 유입](https://help.naver.com/service/5593/contents/15330?lang=ko), 네이버 API 설명서의 [검색어 트렌드](https://api.ncloud-docs.com/docs/naver-api-hub-search-trend)와 [쇼핑인사이트](https://api.ncloud-docs.com/docs/naver-api-hub-shopping-insight-keyword-age)입니다. 유입률을 한 화면의 값으로 나누라는 말과 나이별 트렌드를 견주는 말이 여기서 나왔습니다. 직접 열어 확인하세요.
 - **그림과 링크:** 글자만 비교합니다. 그림 속 글자, 링크 주소, 띄어쓰기만 바뀌면 알아채지 못합니다.
 
 ## 실행

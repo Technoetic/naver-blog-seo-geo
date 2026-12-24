@@ -12,9 +12,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import unicodedata
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote, urlsplit
 
 
 # The record table in its fixed order: name in the output, name in the file.
@@ -38,7 +39,17 @@ SHOWN_RATE = "AI 답변이 나왔을 때 내 글이 걸린 비율(표시 기준)
 VALID_RATE = "확인할 때마다 내 글이 걸린 비율(유효 기준)"
 NOTICE = "적어 준 기록에서만 나온 값입니다. 검색 순위, 전체 인용 확률, 글을 고친 효과를 증명하지 않습니다."
 SAVE_AS = "엑셀에서 [다른 이름으로 저장]을 눌러 'CSV UTF-8(쉼표로 분리)'로 저장한 파일을 넣어 주세요."
-HOW_TO = ("기록 파일은 이렇게 계산합니다: python measure.py 기록.csv\n"
+
+
+def python_name():
+    """The word that starts Python on this computer. Python from python.org brings py to Windows."""
+    if os.name != "nt":
+        return "python3"
+    return "py -3" if shutil.which("py") else "python"
+
+
+START = python_name() + " measure.py"
+HOW_TO = (f"기록 파일은 이렇게 계산합니다: {START} 기록.csv\n"
           "파일 이름에 띄어쓰기가 있으면 큰따옴표로 감싸 주세요.")
 
 Check = namedtuple("Check", "row post service question device login period failed shown cited match "
@@ -104,21 +115,48 @@ def _changes(before, after):
     return result
 
 
+def _alone(pairs):
+    """Average the changes of single conditions, and say whether other numbers of checks touch the total.
+
+    A question that was checked more often after the edit pulls the total towards its own rate. The
+    total can then rise although no question has risen.
+    """
+    mean, uneven = {}, False
+    for key in ("valid", "shown"):
+        before, after = (sum(pair[period][key] for pair in pairs) for period in ("before", "after"))
+        uneven = uneven or any(pair["before"][key] * after != pair["after"][key] * before for pair in pairs)
+        changes = [_percent(pair["after"]["cited"], pair["after"][key])
+                   - _percent(pair["before"]["cited"], pair["before"][key])
+                   for pair in pairs if pair["before"][key] and pair["after"][key]]
+        mean[key] = _round(sum(changes) / len(changes)) if changes else None
+    return {"mean_change_pp": mean if pairs else None, "uneven_counts": uneven}
+
+
 # ---- Addresses --------------------------------------------------------------------------------
 
 BLOG_HOSTS = ("blog.naver.com", "m.blog.naver.com")
 SHORT_HOSTS = ("naver.me", "me2.do", "m.site.naver.com", "bit.ly", "t.co", "tinyurl.com", "han.gl",
-               "url.kr", "vo.la")
+               "url.kr", "vo.la", "buly.kr", "goo.gl", "g.co", "share.google")
+HOME_HOSTS = ("in.naver.com", "m.in.naver.com")  # Pages of a Naver influencer.
 # Links that only count a click and pass the reader on: Naver services and the result links of Google.
 HOPS = re.compile(r"(?:cr\d*|cc|adcr|ader|link|l|url)\.(?:[\w-]+\.)?naver\.com/"
                   r"|(?:m\.)?search\.naver\.com/p/|openapi\.naver\.com/l\b"
                   r"|google\.(?:com|co\.kr)/url\b", re.I)
-INNER = re.compile(r"https?://(?:m\.)?blog\.naver\.com/.*", re.I)
+# Addresses of these hosts can lead to the post, also when they stand inside another address.
+INNER = re.compile(r"blog\.naver\.com/.*", re.I)
+HOST = r"(?<![a-z0-9_.-])(?:www\.)?(?:{})".format("|".join(map(re.escape, BLOG_HOSTS + SHORT_HOSTS + HOME_HOSTS)))
+NESTED = re.compile(HOST + "/", re.I)
+# Spaces and bars part addresses. A comma can belong to one, so it parts only in front of the next. A
+# second https:// begins another address, except behind a mark that makes it a part of the first.
+GAPS = re.compile(r"[|｜\s]+|[,;](?=(?:[\w-]+\.)+[a-z]{2,}/)|(?<![/=?&#])(?=https?://)", re.I)
+MARKS = re.compile(r"[\W_]*(?:\d{1,2}[.)][\W_]*)?")  # A bracket, a dash or the number of a list.
+ADDRESS = re.compile(r"https?://.|(?:[\w-]+\.)+[a-z]{2,}(?:[/?#:]|$)", re.I)
+BEGINS = re.compile(rf"https?://|{HOST}(?![\w.-])", re.I)  # An address behind a title that touches it.
 DOUBTS = {
     "short": "짧은 주소라서 어느 글인지 알 수 없습니다.",
     "influencer": "인플루언서 홈 주소라서 어느 블로그 글인지 알 수 없습니다.",
     "hop": "다른 곳으로 넘겨 주는 중간 주소라서 어느 글인지 알 수 없습니다.",
-    "inside": "다른 주소 안에 블로그 글 주소가 들어 있어 내 글로 가는지 알 수 없습니다.",
+    "inside": "다른 주소 안에 블로그로 가는 주소가 들어 있어 내 글로 이어지는지 알 수 없습니다.",
     "number": "글 번호를 읽을 수 없는 블로그 주소입니다.",
     "broken": "주소 모양이 올바르지 않습니다.",
     "words": "주소 없이 글자만 적혀 있습니다.",
@@ -163,26 +201,30 @@ def locate(text):
         return (blog, None, "broken") if odd else (blog, number, None if number else "number")
     if host in SHORT_HOSTS:
         return None, None, "short"
-    if host in ("in.naver.com", "m.in.naver.com"):
+    if host in HOME_HOSTS:
         return None, None, "influencer"
-    values = [unquote(parts.path)] + [value for found in parse_qs(parts.query).values() for value in found]
-    inner = {_post(urlsplit(found[0])) for found in map(INNER.search, values) if found}
+    if host.endswith(".blog.me"):  # The old address of a blog.
+        return None, None, "number"
+    values = [unquote(parts.path), unquote(parts.fragment),
+              *(text for pair in parse_qsl(parts.query, keep_blank_values=True) for text in pair)]
+    inner = {_post(urlsplit("https://" + found[0])) for found in map(INNER.search, values) if found}
     hop = HOPS.match(host + parts.path)
     if len(inner) == 1:
         blog, number = inner.pop()
         return blog, number, None if hop and number else "inside"
-    return None, None, "hop" if hop else "inside" if inner else None
+    return None, None, "hop" if hop else "inside" if inner or any(map(NESTED.search, values)) else None
 
 
 def _addresses(cell):
     """Split a cell into addresses. Words beside an address are its title, not another source."""
     found = []
-    for piece in re.split(r"[|｜\s]+|[,;](?=\s*https?://|(?:m\.)?blog\.naver\.com/)", cell, flags=re.I):
-        start = re.search(r"https?://", piece, re.I)
-        if start and "/" not in piece[:start.start()]:
-            piece = piece[start.start():]  # A title or a bracket can touch the address.
-        piece = piece.lstrip("<([{\"'“‘/").rstrip(">)]}\"'”’.,;")
-        if re.match(r"https?://.|(?:[\w-]+\.)+[a-z]{2,}(?:[/?#:]|$)", piece, re.I):
+    for piece in GAPS.split(cell):
+        piece = piece[MARKS.match(piece).end():]
+        begin = BEGINS.search(piece)
+        if begin and not ADDRESS.match(piece[:begin.start()]):
+            piece = piece[begin.start():]
+        piece = piece.rstrip(">)]}\"'”’.,;")
+        if ADDRESS.match(piece):
             found.append(piece)
     return list(dict.fromkeys(found))
 
@@ -471,13 +513,14 @@ def _comparison(checks):
     """Compare equal conditions only: those with a valid check both before and after the edit."""
     groups = _by([check for check in checks if check.period != "single"], "question", "device", "login")
     valid = {key: {check.period for check in own if not check.failed} for key, own in groups.items()}
-    both = [check for key, own in groups.items() if len(valid[key]) == 2 for check in own]
-    results = _results(both, {}, False)
+    both = [own for key, own in groups.items() if len(valid[key]) == 2]
+    results = _results([check for own in both for check in own], {}, False)
     left_out = [dict(zip(CONDITIONS[2:], key), valid_in=min(periods, default=None))
                 for key, periods in valid.items() if len(periods) < 2]
     compared = {period: {name: results[period][name] for name in ("cited", "shown", "valid")}
                 for period in ("before", "after")} if both else {}
     return {"change_pp": _changes(results["before"], results["after"]),
+            **_alone([_results(own, {}, False) for own in both]),
             "compared": {"conditions": len(groups) - len(left_out), **compared}, "left_out": left_out}
 
 
@@ -506,7 +549,8 @@ def _posts(checks, matched):
         paired = results["before"] and results["after"]
         result.append({
             "target_url": post, "service": service, **results,
-            **(_comparison(own) if paired else {"change_pp": None, "compared": None, "left_out": []}),
+            **(_comparison(own) if paired else {"change_pp": None, "mean_change_pp": None, "uneven_counts": False,
+                                                "compared": None, "left_out": []}),
             "unread_addresses": sum(len(check.unread) for check in own),
             "questions": questions,
             "never_cited": [item["question"] for item in questions if _never(item)],
@@ -659,6 +703,11 @@ def _change_lines(post):
             f"{name} {_delta(change[key])}({before['cited']}/{before[key]} → {after['cited']}/{after[key]})"
             for name, key in (("표시 기준", "shown"), ("유효 기준", "valid")))
         yield f"    질문·기기·로그인을 똑같이 적었고 전과 후에 모두 정상 확인한 {compared['conditions']}가지만 비교했습니다."
+        if post["uneven_counts"]:
+            mean = post["mean_change_pp"]
+            yield "    질문마다 센 횟수가 전과 후에 달라서, 위의 변화에는 그 차이도 섞여 있습니다."
+            yield (f"    질문마다 변화를 따로 구해 평균하면 표시 기준 {_delta(mean['shown'])} · 유효 기준 {_delta(mean['valid'])}입니다. "
+                   "위와 많이 다르면 횟수를 맞춰 더 확인하세요.")
     else:
         yield "  전후 변화: 질문·기기·로그인을 똑같이 적고 전과 후에 모두 정상 확인한 것이 없어 비교하지 않았습니다."
     where = {"before": "전에만 정상 확인", "after": "후에만 정상 확인", None: "정상 확인 없음"}
@@ -768,7 +817,7 @@ def _number(text):
 
 
 def _parser():
-    parser = _Parser(description=__doc__, allow_abbrev=False, add_help=False, usage="python measure.py 기록.csv")
+    parser = _Parser(description=__doc__, allow_abbrev=False, add_help=False, usage=START + " 기록.csv")
     record = parser.add_argument_group("기록 파일로 계산하기")
     record.add_argument("file", nargs="?", type=Path, metavar="기록.csv", help="엑셀에서 저장한 기록 파일")
     record.add_argument("--csv", type=Path, metavar="기록.csv", help="위와 같습니다.")

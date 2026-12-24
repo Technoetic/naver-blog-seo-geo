@@ -12,9 +12,10 @@ from urllib.parse import urlparse
 import check_guides as guides
 
 
-def naver_links(path):
-    text = (guides.ROOT / path).read_text(encoding="utf8")
-    links = set(re.findall(r"https?://[^\s)>\"]+", text))
+def naver_links(path, begin=""):
+    """The Naver addresses in the lines that begin like this."""
+    lines = (guides.ROOT / path).read_text(encoding="utf8").splitlines()
+    links = {link for line in lines if line.startswith(begin) for link in re.findall(r"https?://[^\s)>\"]+", line)}
     return sorted(url for url in links if urlparse(url).hostname.endswith("naver.com"))
 
 
@@ -30,7 +31,7 @@ class PublicGuidesTest(unittest.TestCase):
     def test_skill_baseline_and_document_name_the_same_pages(self):
         known = sorted(guide["url"] for guide in self.guides.values())
         self.assertEqual(naver_links("skills/naver-blog/SKILL.md"), known)
-        self.assertEqual(naver_links("docs/guide-checks.md"), known)
+        self.assertEqual(naver_links("docs/guide-checks.md", "| `"), known)
 
     def test_change_and_unavailable_are_distinct(self):
         self.assertEqual(guides.compare(self.guides, self.report)[0], 0)

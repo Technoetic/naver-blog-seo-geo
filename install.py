@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import stat
 import sys
 
@@ -30,7 +31,16 @@ SYSTEM_FILES = {".DS_Store", "desktop.ini", "Thumbs.db"}
 SKILL_FILES = SYSTEM_FILES | {"SKILL.md", "LICENSE.txt"}
 SOURCE_ROOT = Path(__file__).resolve().parent / "skills"
 ACCOUNT_NUMBER = r"(?:0|[1-9][0-9]*)"
-COMMAND = ("py -3" if os.name == "nt" else "python3") + " install.py"
+
+
+def python_name():
+    """The word that starts Python on this computer. Python from python.org brings py to Windows."""
+    if os.name != "nt":
+        return "python3"
+    return "py -3" if shutil.which("py") else "python"
+
+
+COMMAND = python_name() + " install.py"
 
 
 class InstallError(Exception):
@@ -51,7 +61,7 @@ def reject_links(path):
         if (stat.S_ISLNK(info.st_mode) or
                 getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             raise InstallError("다른 폴더로 이어지는 링크가 경로에 있어, 엉뚱한 곳을 바꾸지 않도록 멈췄습니다.", part,
-                               "링크가 아닌 실제 폴더를 --skills-dir로 지정하거나, Aside의 Import로 설치해 주세요.")
+                               "링크가 아닌 실제 폴더를 --skills-dir로 지정하거나, Aside의 가져오기(Import)로 설치해 주세요.")
 
 
 def account_skills(profiles, account):
@@ -105,10 +115,18 @@ def identify(directory, name, current):
     return next((version for version, skills in RELEASED.items() if skills.get(name) == digest), None)
 
 
-def conflict(directory):
+def conflict(directory, action="install"):
     """'You changed it' is only one of the reasons. List the others before giving advice."""
+    whole = (directory / "SKILL.md").is_file()
     move = "이 폴더를 바탕 화면 같은 곳으로 옮겨 보관한 뒤, 같은 명령을 다시 실행해 주세요."
-    if not (directory / "SKILL.md").is_file():
+    if action == "uninstall":  # Moving the folder is the removal, unless other skills are left.
+        rest = [name for name in NAMES if name != directory.name and (directory.parent / name).exists()]
+        move = "이 폴더를 바탕 화면 같은 곳으로 옮기면 제거됩니다." + (
+            f" 그다음에 같은 명령을 다시 실행하면 남은 스킬도 제거합니다: {', '.join(rest)}" if rest else "")
+    elif action == "check":
+        move = (("직접 고친 것이면 그대로 쓰셔도 됩니다. " if whole else "") +
+                "배포한 파일로 바꾸려면 이 폴더를 바탕 화면 같은 곳으로 옮긴 뒤, --check를 빼고 실행해 주세요.")
+    if not whole:
         return InstallError(f"'{directory.name}' 폴더가 이미 있는데 안에 SKILL.md가 없어 손대지 않았습니다.\n"
                             "설치가 도중에 끊겼거나, 다른 일로 만든 폴더일 수 있습니다.", directory, move)
     lines = [f"'{directory.name}' 스킬이 이미 있는데, 배포한 파일과 달라서 손대지 않았습니다."]
@@ -117,16 +135,16 @@ def conflict(directory):
     lines += ["이런 때에 생깁니다.",
               "- 스킬을 직접 고쳤거나 폴더에 파일을 더했습니다.",
               "- 이름만 같고, 다른 곳에서 받은 스킬입니다.",
-              "- Aside의 Import로 넣을 때 파일의 모양이 바뀌었습니다.",
+              "- Aside의 가져오기(Import)로 넣을 때 파일의 모양이 바뀌었습니다.",
               "- 더 새로운 버전이 이미 설치돼 있습니다."]
     return InstallError("\n".join(lines), directory, move)
 
 
-def skill_version(directory, name, current):
+def skill_version(directory, name, current, action="install"):
     """Only a released skill with its original directory contents can be retired."""
     version = identify(directory, name, current)
     if version is None:
-        raise conflict(directory)
+        raise conflict(directory, action)
     return version
 
 
@@ -276,7 +294,8 @@ def sync_skills(source_root, user, *, check, uninstall=False, restore=None):
         raise InstallError("내려받은 폴더 안에는 설치할 수 없습니다.", user,
                            "--skills-dir에는 Aside의 skills/user 폴더를 적어 주세요.")
     # Preflight the complete destination before any mutation.
-    versions = {name: skill_version(user / name, name, current) for name in NAMES}
+    action = "check" if check else "uninstall" if uninstall else "install"
+    versions = {name: skill_version(user / name, name, current, action) for name in NAMES}
     if restore is not None:
         backup = find_backup(user, restore)
         present = ", ".join(name for name, version in versions.items() if version != "missing")
@@ -335,7 +354,7 @@ def explain(error, folder):
     if isinstance(error, PermissionError):
         what = "파일을 만들거나 옮길 권한이 없거나, 다른 프로그램이 파일을 쓰고 있습니다."
         then = ("Aside를 완전히 끄고 같은 명령을 다시 실행해 주세요. 그래도 같으면 이 폴더의 쓰기 권한과 "
-                "보안 프로그램을 확인하거나, Aside의 Import로 설치해 주세요.")
+                "보안 프로그램을 확인하거나, Aside의 가져오기(Import)로 설치해 주세요.")
     else:
         what = "파일을 읽거나 쓰는 중에 문제가 생겨 멈췄습니다."
         then = "디스크에 빈 공간이 있는지 확인하고 같은 명령을 다시 실행해 주세요."

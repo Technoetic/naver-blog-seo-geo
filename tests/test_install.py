@@ -716,7 +716,7 @@ class MessageTests(InstallerCase):
         home = self.base / "home"
         (home / ".aside" / "u" / "0").mkdir(parents=True)
         (home / ".aside" / "u" / "1").mkdir()
-        start = "  py -3" if os.name == "nt" else "  python3"
+        start = re.escape("  " + self.installer.COMMAND)
         for target in (("--skills-dir", self.base / "with space" / "user"), ("--account", "u1")):
             with self.subTest(target=target), \
                     patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home)}):
@@ -724,13 +724,22 @@ class MessageTests(InstallerCase):
                 file = self.seed(NAME, self.old[NAME])
                 code, message, _ = self.command(*target)
                 self.assertEqual((code, file.read_bytes()), (0, self.current))
-                undo = re.findall(rf"^{start} install\.py (.+)$", message, re.M)
+                undo = re.findall(rf"^{start} (.+)$", message, re.M)
                 self.assertEqual(len(undo), 2)
                 for line in undo:
                     code, message, _ = self.command(*shlex.split(line))
                     self.assertEqual(code, 0)
                 self.assertEqual(file.read_bytes(), self.old[NAME])
                 self.assertIn(str(self.user), message)
+
+    def test_shown_commands_start_python_here(self):
+        # docs/installation.md sends people without py to python. The way back has to work for them too.
+        for system, launcher, name in (("nt", "C:/Windows/py.exe", "py -3"), ("nt", None, "python"),
+                                       ("posix", None, "python3"), ("posix", "/usr/bin/py", "python3")):
+            with self.subTest(system=system, launcher=launcher), patch.object(self.installer.os, "name", system), \
+                    patch.object(self.installer.shutil, "which", return_value=launcher):
+                self.assertEqual(self.installer.python_name(), name)
+        self.assertEqual(self.installer.COMMAND, self.installer.python_name() + " install.py")
 
     def test_typed_folder_is_shown_in_full(self):
         # The lines that undo an update must work from any folder.
@@ -759,8 +768,12 @@ class MessageTests(InstallerCase):
                                 (None, "설치하지 못했습니다.")):
             code, _, message = self.command("--skills-dir", self.user, *([option] if option else []))
             self.assertEqual((code, message.splitlines()[0]), (1, heading))
-            for part in ("직접 고쳤거나", "다른 곳에서 받은", "Import", "새로운 버전", f"위치: {file.parent}\n", "다음: ", "옮겨"):
+            for part in ("직접 고쳤거나", "다른 곳에서 받은", "가져오기", "새로운 버전", f"위치: {file.parent}\n", "다음: ", "옮"):
                 self.assertIn(part, message)
+            # Moving the folder away is the whole removal. After it the same command has nothing left to do.
+            self.assertEqual("같은 명령을 다시 실행해 주세요" in message, option is None)
+            self.assertEqual("옮기면 제거됩니다" in message, option == "--uninstall")
+            self.assertEqual("직접 고친 것이면 그대로 쓰셔도 됩니다" in message, option == "--check")
         file.write_bytes(self.current)
         (file.parent / "내 메모.txt").write_bytes(b"mine")
         (file.parent / ".DS_Store").write_bytes(b"system")
@@ -769,9 +782,23 @@ class MessageTests(InstallerCase):
         for entry in list(file.parent.iterdir()):
             entry.unlink()
         # This is what a killed installation leaves. Nobody edited anything.
-        message = self.command("--skills-dir", self.user)[2]
-        self.assertIn("SKILL.md가 없어", message)
-        self.assertNotIn("고쳤거나", message)
+        for option in ((), ("--check",), ("--uninstall",)):
+            message = self.command("--skills-dir", self.user, *option)[2]
+            self.assertIn("SKILL.md가 없어", message)
+            self.assertNotIn("고쳤거나", message)
+            self.assertNotIn("그대로 쓰셔도", message)
+
+    def test_a_removal_by_hand_names_what_is_left(self):
+        # v0.1.0 had three skills. An edited one stops the removal of the others.
+        for name in LEGACY[1:]:
+            self.seed(name, self.old[name])
+        mine = self.seed(NAME, self.current + b"my own line")
+        message = self.command("--skills-dir", self.user, "--uninstall")[2]
+        self.assertIn("옮기면 제거됩니다", message)
+        self.assertIn(f"같은 명령을 다시 실행하면 남은 스킬도 제거합니다: {', '.join(LEGACY[1:])}", message)
+        mine.parent.rename(self.base / "kept")
+        self.assertEqual(self.command("--skills-dir", self.user, "--uninstall")[0], 0)
+        self.assertEqual([entry.name for entry in self.user.iterdir()], [])
 
     def test_every_action_says_how_it_ended(self):
         def ends(options, code, *parts):
@@ -878,9 +905,24 @@ class InstallationPageTests(InstallerCase):
 
     def test_unverified_steps_are_marked_and_sources_linked(self):
         for text in ("https://docs.aside.com/help/connectors-and-skills", "https://docs.aside.com/help/devices",
-                     "Import 단추를 직접 눌러 보는 시험은 아직 하지 못했습니다", "바뀌는지는 확인하지 못했습니다",
-                     "Skills and instructions", "Create new skill"):
+                     "가져오기 단추를 직접 눌러 보는 시험은 아직 하지 못했습니다", "바뀌는지는 확인하지 못했습니다"):
             self.assertIn(text, self.page)
+
+    def test_menu_names_stand_in_both_languages(self):
+        # Aside follows the language of the computer. Somebody with a Korean screen never sees "Import".
+        for korean, english in (("설정", "Settings"), ("기능 > 스킬", "Capabilities > Skills"), ("가져오기", "Import"),
+                                ("설정 > 기능 > 스킬", "Settings > Capabilities > Skills"), ("만들기", "Create"),
+                                ("스킬 옵션 더보기", "More skill actions"), ("새 스킬 만들기", "Create new skill"),
+                                ("활성화", "Activation"), ("설정 > 기기 > 동기화", "Settings > Devices > Sync"),
+                                ("스킬 및 지침", "Skills and instructions")):
+            self.assertIn(f"**{korean}**({english})", self.page)
+        for name in ("이름(Name)", "설명(Description)", "지침(Instructions)"):
+            self.assertIn(f"\n| {name} | ", self.page)
+        # No English name may stand alone.
+        for english in ("Import", "Settings", "Capabilities", "Create", "Sync", "Devices"):
+            for line in self.page.splitlines():
+                bare = re.sub(r"\([^)]*\)|<a name=.*", "", line)
+                self.assertNotIn(english, bare)
 
 
 if __name__ == "__main__":
