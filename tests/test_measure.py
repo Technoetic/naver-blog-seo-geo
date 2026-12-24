@@ -344,7 +344,8 @@ class AddressTests(FileCase):
                      "https://www.google.com/amp/s/m.blog.naver.com/example_herb/123",
                      "https://example.org/#" + TARGET, "https://example.org/?" + TARGET,
                      "https://example.org/share?u=" + SHORT, "https://example.org/?q=a+" + TARGET,
-                     "https://example.org/?q=a%20" + TARGET, "https://blog.naver.com/openapi/share?url=" + TARGET],
+                     *(f"https://example.org/?q=a%{mark}" + TARGET for mark in ("09", "0A", "20", "23", "26", "2B", "2c", "2F", "3D", "3f")),
+                     "https://blog.naver.com/openapi/share?url=" + TARGET],
         "올바르지 않습니다": ["https://x@blog.naver.com/example_herb/123", "https://blog.naver.com:99999/example_herb/123",
                       "https://[blog.naver.com/example_herb/123"],
     }
@@ -438,7 +439,8 @@ class AddressTests(FileCase):
                       f" 글={TARGET}", f" 내글:{TARGET}", f" ttps://{bare}", f" http:/{bare}", f" ({bare})",
                       f" -{bare}", f" 2.{bare}", f" ②{bare}", f" - 2){bare}", f" 2.{TARGET}",
                       f",{bare}", f";{TARGET}", f",{MOBILE}", TARGET, f"·{TARGET}", f"({TARGET})",
-                      f"，{bare}", f"、{bare}", f"，{TARGET}", f"?utm_source=chatgpt.com{TARGET}"):
+                      f"，{bare}", f"、{bare}", f"，{TARGET}", f"?utm_source=chatgpt.com{TARGET}",
+                      f"_(식물){TARGET}", f"_%28{TARGET}", f"%29{TARGET}", f"%22{TARGET}", f"%ED%97%88{TARGET}"):
             with self.subTest(piece=piece):
                 report = record({"출처 주소": OTHER + piece})
                 self.assertEqual((report["posts"][0]["before"]["cited"], report["warnings"]), (1, []))

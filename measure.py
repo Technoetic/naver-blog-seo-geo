@@ -147,10 +147,10 @@ INNER = re.compile(r"blog\.naver\.com/.*", re.I)
 HOST = r"(?<![a-z0-9_.-])(?:www\.)?(?:{})".format("|".join(map(re.escape, BLOG_HOSTS + SHORT_HOSTS + HOME_HOSTS)))
 NESTED = re.compile(HOST + "/", re.I)
 # Spaces and bars part addresses. A comma can belong to one, so it parts only in front of the next. A
-# second https:// begins another address, except behind a mark that makes it a part of the first. Such a
-# mark can be written as %20 or %2C, while the letters of Korean words begin at %80.
+# second https:// begins another address, except behind a mark that makes it a part of the first. The same
+# marks count when they are written as %20, %2C or %3D, but not a closing bracket (%29) or a Korean letter.
 GAPS = re.compile(r"[|｜\s]+|[,;，、](?=(?:[\w-]+\.)+[a-z]{2,}/)"
-                  r"|(?<![/=?&#+])(?<!%[02][0-9a-f])(?=https?://)", re.I)
+                  r"|(?<![/=?&#+])(?<!%0[9ad])(?<!%2[036bcf])(?<!%3[df])(?=https?://)", re.I)
 MARKS = re.compile(r"[\W_]*(?:\d{1,2}[.)][\W_]*)?")  # A bracket, a dash or the number of a list.
 ADDRESS = re.compile(r"https?://.|(?:[\w-]+\.)+[a-z]{2,}(?:[/?#:]|$)", re.I)
 BEGINS = re.compile(rf"https?://|{HOST}(?![\w.-])", re.I)  # An address behind a title that touches it.
