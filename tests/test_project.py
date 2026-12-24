@@ -71,6 +71,10 @@ class LinkTest(unittest.TestCase):
             self.assertRegex(text, r"(?m)^name: .+\ndescription: .+\ntitle: .+\nbody:$")
             self.assertIn("이슈는 누구나 볼 수 있습니다", text)
             self.assertRegex(text, r"개인정보를 지웠습니다\.\n +required: true")
+            # GitHub picks the first option when nobody chooses, so the first one must not be an answer.
+            first = re.findall(r"^  - type: dropdown\n(?:    .*\n)*?      options:\n        - (.+)$", text, re.M)
+            self.assertEqual(first, ["골라 주세요"] * text.count("type: dropdown"))
+            self.assertTrue(first)
             names = re.findall(r"^    id: (\w+)$", text, re.M)
             self.assertEqual(len(names), len(set(names)))
 
@@ -81,6 +85,16 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(used[0], used[1])
         for action in used[0]:
             self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_the_check_before_a_merge(self):
+        """The protected branch waits for one name. It may only turn green when every computer passed."""
+        text = read(".github", "workflows", "verify.yml")
+        self.assertEqual(re.findall(r"^ *permissions:.*\n(?:  .+\n)*", text, re.M), ["permissions:\n  contents: read\n"])
+        gate = text.partition("\n  all-passed:\n")[2]
+        for line in ("    if: always()", "    needs: verify", "          RESULT: ${{ needs.verify.result }}", '        run: test "$RESULT" = success'):
+            self.assertIn(line + "\n", gate)
+        self.assertNotIn("continue-on-error", text)
+        self.assertNotIn("pull_request_target", text)
 
     def test_the_release_check_builds_what_people_download(self):
         text = read(".github", "workflows", "release-check.yml")

@@ -82,6 +82,13 @@ class RecordCase(unittest.TestCase):
     def compared(self, check, **values):
         return [row for row in self.checks if row["check"] == check and all(row.get(name) == value for name, value in values.items())]
 
+    def second_judge(self, **values):
+        """How many requests, for how many the second judge put the answer with the skill first, and for how many the other one."""
+        chosen = {(row["test"], row["id"]) for row in self.select(**values)}
+        votes = [liked(row) for row in self.compared("second judge") if (row["test"], row["id"]) in chosen]
+        self.assertEqual(len(votes), len(chosen))
+        return len(votes), sum(vote > .5 for vote in votes), sum(vote < .5 for vote in votes)
+
     def verdicts(self, skill, model=TERRA):
         found = {row["id"]: row["verdicts"] for row in self.cases if (row["model"], row["skill"]) == (model, skill)}
         self.assertEqual(len(found), 60, (model, skill))
@@ -287,13 +294,17 @@ class TrialRecordTest(RecordCase):
                 self.assertNotRegex(answer, "5만 ?2|52,000|4만 ?9|49,000")
                 self.assertEqual("올리기 전에" in answer, skill == "third test", skill)
         self.assertIn("시험한 본문의 답에는 두 번 다 있었고, v0.4.0의 답에는 두 번 다 없었습니다", self.page)
-        late = [answer for row in self.compared("questions about v0.4.1") if "실업급여" in row["request"] for answer in row["answers"] if "12개월" in answer]
-        self.assertEqual(["올리기 전에" in answer for answer in late], [True, False])
-        self.assertIn("실업급여를 물은 부탁의 답 하나는 ‘퇴직한 다음 날부터 12개월’이라는 기한을 적고도", self.page)
+        answers = [(row["request"], answer) for row in self.compared("questions about v0.4.1") if row["id"][0] in "fu" for answer in row["answers"]]
+        timed = [answer.partition("올리기 전에:")[2] for request, answer in answers if re.search("기초연금|실업급여", request) and re.search("한 달 전|12개월", answer)]
+        self.assertEqual((len(timed), sum(not below for below in timed), [below for below in timed if re.search("기간|기한|시기|언제", below)]), (4, 1, []))
+        self.assertIn("답 네 개가 신청할 수 있는 때나 기한을 적었는데, 그것까지 확인하라고 한 답은 없습니다. 세 개는 금액이나 신청 기준, 신청 절차만", self.page)
+        old = [request[:12] for request, answer in answers if re.search(r"58면\D*(50,000|53,000|5만) ?원", answer) or re.search("6만 ?6,000원|66,000원", answer)]
+        self.assertEqual((len(old), len(set(old))), (5, 3))
+        self.assertIn("13개 가운데 적어도 다섯 개가 지금과 다른 금액을 적었습니다. 위에 적은 여권 비용의 답 네 개와", self.page)
 
     def test_other_pages_repeat_the_numbers(self):
         changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn(f"비교 시험의 답 {4 * len(self.select(test=3)):,}개와 판정을 모두 공개했습니다", changes)
+        self.assertIn(f"셋째 비교 시험의 답 {4 * len(self.select(test=3)):,}개와 판정을 모두 공개했습니다", changes)
         guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
         self.assertIn(f"네 번 모두 맞다고 한 답이 {MARK}건 이상이고", guide)
         lost = rounded(-statistics.mean(gaps(self.compared("discarded and v0.4.0"), sides=PAIR)))
@@ -354,6 +365,24 @@ class OtherComparisonsTest(RecordCase):
         self.assertIn(f"(평균 {min(neither):.0f}%에서 {max(neither):.0f}%)", self.page)
         self.assertIn(f"스킬 있는 답이 {ahead}, 스킬 없는 답이 {behind} 앞섰습니다", self.readme)
 
+    def test_the_second_judge_by_kind(self):
+        """The two judges agree on reviews and disagree most on posts from a memo. A reader has to see both."""
+        rows = self.table(self.page, "부탁 (있는 답 대 없는 답)", *TESTS)
+        self.assertEqual([row[0] for row in rows], list(KINDS))
+        for name, *cells in rows:
+            for test, cell in zip(TESTS.values(), cells):
+                with self.subTest(kind=name, test=test):
+                    self.assertEqual(cell, "{1}건 대 {2}건".format(*self.second_judge(test=test, kind=KINDS[name])))
+        memo, topic = (self.second_judge(test=3, topic_only=only) for only in (False, True))
+        reviews = self.second_judge(kind="검토와 상담")
+        self.assertIn("부탁한 글 {}건에서는 {}건 대 {}건, 글감만 준 정보 글 {}건에서는 {}건 대 {}건이었습니다".format(*memo, *topic), self.page)
+        self.assertIn("세 시험을 합쳐 {1}건 대 {2}건으로, 스킬이 있는 답을 조금 더 골랐습니다".format(*reviews), self.page)
+        for page in (self.page, self.readme, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
+            self.assertIn("({1}건 대 {2}건)".format(*memo), page)
+        parts = [self.second_judge(test=3, kind=kind) for kind in KINDS.values() if kind != "새 글"] + [topic]
+        self.assertGreater(memo[2] - memo[1], max(behind - ahead for _, ahead, behind in parts))  # "차이가 가장 컸습니다"
+        self.assertGreater(memo[2] / memo[0], max(behind / count for count, _, behind in parts))
+
     def test_the_second_judge_and_the_length(self):
         answers = {row["id"]: row for row in read("trial-v0.4.0-answers.jsonl")}
         votes = {row["id"]: liked(row) for row in self.compared("second judge", test=3)}
@@ -368,6 +397,8 @@ class OtherComparisonsTest(RecordCase):
         self.assertIn(f"(상관계수 {moves_with_length(votes):.2f}, Claude Opus 5.6은 {moves_with_length(first):.2f})", self.page)
         near = [key for key in votes if 0.85 <= ratio[key] < 1.18]
         self.assertIn(f"({len(near)}건 가운데 {sum(votes[key] < .5 for key in near)}건)", self.page)
+        near = [votes[row["id"]] for row in self.select(test=3, topic_only=False) if row["id"] in near]
+        self.assertIn(f"길이가 비슷한 {len(near)}건만 보아도 {sum(vote > .5 for vote in near)}건 대 {sum(vote < .5 for vote in near)}건입니다", self.page)
 
     def test_answers_about_the_changed_places(self):
         asked = {row["id"]: row["answers"] for row in self.compared("questions about v0.4.1")}
@@ -435,18 +466,25 @@ class FixedRequestsTest(RecordCase):
 class ReadmeTest(RecordCase):
     def test_the_sentences(self):
         chosen = self.select(test=3)
-        memo = signed(statistics.mean(gaps(self.select(test=3, topic_only=False), "truth"))).lstrip("+")
+        memo = [signed(statistics.mean(gaps(self.select(test=3, topic_only=False), question))).lstrip("+") for question in ("truth", "overall")]
         scores = [str(rounded(statistics.mean(row[side][question] for row in chosen)))
                   for question in ("truth", "overall") for side in ("without", "with")]
-        self.assertEqual(re.findall(r"(\d\.\d\d)점", self.readme), [memo, *scores])
+        self.assertEqual(re.findall(r"(\d\.\d\d)점", self.readme), [*memo, *scores])
         self.assertIn(f"지어낸 부탁 {len(chosen)}건을", self.readme)
         self.assertIn(f"두 번째 문안은 점검용 요청 60건 가운데 {len(all_say('right', self.verdicts('second test')))}건만 맞아", self.readme)
         self.assertIn(f"모두 {4 * len(chosen):,}번 고른 비율", self.readme)
+        self.assertEqual(len(SKILL.read_text(encoding="utf-8")) // 1000, 15)
+        self.assertIn("1만 5천여 자인 본문이 부탁과 함께 전해집니다", self.readme)
 
     def test_the_advice_follows_the_results(self):
         """The first table tells people when to use the skill. Each line needs its result in the data."""
         rows = {row[0]: row[1:] for row in self.table(self.readme, "하려는 일", "스킬을 쓸까요?", "시험에서 본 것")}
-        self.assertEqual([name for name, (advice, _) in rows.items() if advice == "쓰세요"], ["메모로 글 쓰기", "올리기 전 검토와 상담"])
+        self.assertEqual([name for name, (advice, _) in rows.items() if advice == "쓰세요"], ["올리기 전 검토와 상담"])
+        self.assertEqual(rows["메모로 글 쓰기"][0], "지어낸 말을 줄이고 싶으면 쓰세요")
+        memo, reviews = self.second_judge(test=3, topic_only=False), self.second_judge(kind="검토와 상담")
+        self.assertIn("{0}건 가운데 {2}건에서 스킬 없는 답을 골랐습니다".format(*memo), rows["메모로 글 쓰기"][1])
+        self.assertIn("세 시험을 합쳐 {1}건 대 {2}건으로 스킬 있는 답을 조금 더 골랐습니다".format(*reviews), rows["올리기 전 검토와 상담"][1])
+        self.assertGreater(reviews[1], reviews[2])
 
         def sign(values):  # 1 or -1 when the whole interval lies on one side of zero
             mean, reach = statistics.mean(values), half_width(values)
@@ -456,7 +494,8 @@ class ReadmeTest(RecordCase):
         self.assertEqual(sign(gaps(self.select(test=3, topic_only=False), "truth")), 1)
         self.assertEqual(sign(gaps(self.select(test=3, topic_only=True))), 0)
         self.assertLess(statistics.mean(gaps(self.select(test=3, topic_only=True), "truth")), 0)
-        self.assertEqual([sign(gaps(self.select(test=test, kind="검토와 상담"))) for test in (2, 3)], [0, 1])
+        self.assertEqual([sign(gaps(self.select(test=test, kind="검토와 상담"))) for test in (1, 2, 3)], [0, 0, 1])
+        self.assertGreater(statistics.mean(gaps(self.select(test=1, kind="검토와 상담"))), 0.1)
         self.assertEqual(sign(gaps(self.select(test=3, kind="작은 일"))), 0)
         for test in (1, 2, 3):
             picked = sum((Counter(row["picked"]) for row in self.select(test=test, kind="숫자")), Counter())
