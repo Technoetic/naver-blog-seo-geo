@@ -357,6 +357,16 @@ class OtherComparisonsTest(RecordCase):
             self.check_gap(values, difference, interval)
             self.assertGreater(number(interval.split(" – ")[1]), 0)  # "이것만으로도 합격선을 넘습니다"
 
+    def test_which_kinds_were_compared_again(self):
+        """A text that was changed after the trial was not held against the last one with every kind of request."""
+        kind = {(row["test"], row["id"]): row["kind"] for row in self.rows}
+        again = {check: {kind[row.get("test", 3), row["id"]] for row in self.compared(check)} for check in ("v0.4.0 and tested", "v0.4.1 and v0.4.0")}
+        self.assertEqual(again, {"v0.4.0 and tested": {"검토와 상담", "숫자"}, "v0.4.1 and v0.4.0": {"새 글"}})
+        for page in (self.page, self.readme):
+            self.assertIn("v0.4.0은 검토와 상담, 숫자 부탁으로, v0.4.1은 메모 없이 글감만 준 새 글로 견주었습니다. ", page)
+        self.assertIn("**메모를 보내고 부탁하는 글과 작은 일은 다시 견주지 않았고, v0.4.1에서는 검토와 상담, 숫자도 견주지 않았습니다.**", self.page)
+        self.assertIn("메모로 쓰는 글과 작은 일은 다시 견주지 않았습니다", self.readme)
+
     def test_the_small_tests(self):
         found = defaultdict(list)
         for row in self.compared("small test"):
@@ -508,7 +518,7 @@ class ReadmeTest(RecordCase):
         """The post in the README holds feelings that the memo does not. The list below it may only name real ones."""
         memo, post, flaws = re.search(r"\*\*보낸 메모\*\*(.+?)\*\*받은 글\*\*(.+?)\*\*이 글에도 고칠 곳이 남아 있습니다\*\*(.+?)</details>", self.readme, re.S).groups()
         named = re.findall("‘(.+?)’", re.search("^- 메모에 없는 느낌이.+$", flaws, re.M)[0])
-        self.assertEqual(len(named), 4)
+        self.assertEqual(len(named), 6)
         for words in named:
             self.assertIn(words, post)
             self.assertNotIn(words, memo)
