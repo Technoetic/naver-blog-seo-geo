@@ -1,21 +1,21 @@
-target_url,period,service,question,device,login,status,shown,source_urls,observed_at,match
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://m.blog.naver.com/example_herb/220000000001|https://blog.naver.com/example_herb/220000000001,2026-11-01T09:00:00+09:00,yes
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://blog.naver.com/PostView.naver?blogId=example_herb&logNo=220000000001,2026-11-02T09:00:00+09:00,unknown
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,,2026-11-03T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://example.org/herb,2026-11-04T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,,2026-11-05T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,0,,2026-11-06T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,0,,2026-11-07T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,0,,2026-11-08T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,error,,,2026-11-09T09:00:00+09:00,
-https://blog.naver.com/example_herb/220000000001,before,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,error,,,2026-11-10T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://m.blog.naver.com/example_herb/220000000001|https://blog.naver.com/example_herb/220000000001,2026-11-11T09:00:00+09:00,yes
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://blog.naver.com/PostView.naver?blogId=example_herb&logNo=220000000001,2026-11-12T09:00:00+09:00,unknown
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://blog.naver.com/example_herb/220000000001,2026-11-13T09:00:00+09:00,yes
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,https://example.org/herb,2026-11-14T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,,2026-11-15T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,1,,2026-11-16T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,0,,2026-11-17T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,ok,0,,2026-11-18T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,error,,,2026-11-19T09:00:00+09:00,
-https://m.blog.naver.com/example_herb/220000000001,after,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,mobile,out,error,,,2026-11-20T09:00:00+09:00,
+﻿일시,글 주소,기간,서비스,질문,기기,로그인,정상·실패,답변 표시,출처 주소,내용 일치
+2026-11-02 9:00,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,모바일,로그아웃,정상,예,https://m.blog.naver.com/example_herb/220000000001|https://blog.naver.com/example_herb/220000000001,예
+2026-11-02 9:05,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,바질은 물을 얼마나 자주 줘야 하나요?,모바일,로그아웃,정상,예,https://blog.naver.com/PostView.naver?blogId=example_herb&logNo=220000000001,모름
+2026-11-02 9:10,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,겨울에도 실내에서 허브를 키울 수 있나요?,모바일,로그아웃,정상,예,,
+2026-11-02 9:15,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,허브 화분에는 어떤 흙을 써야 하나요?,모바일,로그아웃,정상,예,https://example.org/herb,
+2026-11-02 9:20,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,로즈마리 잎이 갈색으로 변하는 이유는 무엇인가요?,모바일,로그아웃,정상,아니오,,
+2026-11-05 9:00,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,모바일,로그아웃,정상,예,https://example.org/herb,
+2026-11-05 9:05,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,바질은 물을 얼마나 자주 줘야 하나요?,모바일,로그아웃,정상,아니오,,
+2026-11-05 9:10,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,겨울에도 실내에서 허브를 키울 수 있나요?,모바일,로그아웃,실패,,,
+2026-11-05 9:15,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,허브 화분에는 어떤 흙을 써야 하나요?,모바일,로그아웃,정상,아니오,,
+2026-11-05 9:20,https://blog.naver.com/example_herb/220000000001,전,AI 브리핑,로즈마리 잎이 갈색으로 변하는 이유는 무엇인가요?,모바일,로그아웃,실패,,,
+2026-11-16 9:00,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,모바일,로그아웃,정상,예,https://m.blog.naver.com/example_herb/220000000001|https://blog.naver.com/example_herb/220000000001,예
+2026-11-16 9:05,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,바질은 물을 얼마나 자주 줘야 하나요?,모바일,로그아웃,정상,예,https://blog.naver.com/example_herb?Redirect=Log&logNo=220000000001,모름
+2026-11-16 9:10,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,겨울에도 실내에서 허브를 키울 수 있나요?,모바일,로그아웃,정상,예,https://example.org/herb,
+2026-11-16 9:15,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,허브 화분에는 어떤 흙을 써야 하나요?,모바일,로그아웃,정상,예,https://example.org/herb,
+2026-11-16 9:20,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,로즈마리 잎이 갈색으로 변하는 이유는 무엇인가요?,모바일,로그아웃,정상,아니오,,
+2026-11-19 9:00,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,창가에서 키우기 쉬운 허브는 무엇인가요?,모바일,로그아웃,정상,예,https://blog.naver.com/example_herb/220000000001,예
+2026-11-19 9:05,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,바질은 물을 얼마나 자주 줘야 하나요?,모바일,로그아웃,실패,,,
+2026-11-19 9:10,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,겨울에도 실내에서 허브를 키울 수 있나요?,모바일,로그아웃,정상,예,,
+2026-11-19 9:15,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,허브 화분에는 어떤 흙을 써야 하나요?,모바일,로그아웃,정상,아니오,,
+2026-11-19 9:20,https://m.blog.naver.com/example_herb/220000000001,후,AI 브리핑,로즈마리 잎이 갈색으로 변하는 이유는 무엇인가요?,모바일,로그아웃,실패,,,

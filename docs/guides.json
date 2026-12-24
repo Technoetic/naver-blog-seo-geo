@@ -1,17 +1,65 @@
 {
-  "reviewed": "2026-12-12",
+  "reviewed": "2026-12-24",
   "guides": {
+    "missing": {
+      "label": "글이 검색에 안 보일 때",
+      "url": "https://help.naver.com/service/5593/contents/9564?lang=ko",
+      "chars": 469,
+      "sha256": "77535bdd46ce1b07378187ce983040444e65a31876cc95958844f235fb617749"
+    },
+    "visibility": {
+      "label": "공개와 검색 허용 설정",
+      "url": "https://help.naver.com/service/5593/contents/15555?lang=ko",
+      "chars": 806,
+      "sha256": "d95e44dd727c15dac162af525484649fc531011c18871e3f3544854d108a4597"
+    },
+    "lowquality": {
+      "label": "저품질 블로그 의심",
+      "url": "https://help.naver.com/service/5593/contents/10585?lang=ko",
+      "chars": 524,
+      "sha256": "48ae36f75cdd1ba6cfd63b809e43889409e329fb87b974ff990c106c2460a472"
+    },
+    "rumors": {
+      "label": "블로그 검색의 잘못된 소문",
+      "url": "https://m.blog.naver.com/naver_search/220760111725",
+      "chars": 2590,
+      "sha256": "914c8277d2a99a814f6ef9ddf54974679d4b89a51f3fd37ce12b5bacff9f2e85"
+    },
+    "limits": {
+      "label": "블로그 검색 제한 기준",
+      "url": "https://help.naver.com/service/5626/contents/22928?lang=ko",
+      "chars": 1646,
+      "sha256": "c56187a1a61331b91a685a067dcc7d6d5672a6f6c565181d3008520335832daf"
+    },
     "writing": {
+      "label": "콘텐츠 작성 가이드",
+      "url": "https://m.blog.naver.com/naver_search/224296857688",
       "chars": 3174,
       "sha256": "77e85d95d1ed1b3492c5f94e958ab964a841b65fb6de19c1683ee19658e5cb5b"
     },
-    "exposure": {
-      "chars": 452,
-      "sha256": "ce87b1b2bb626afe7d4df721d88fa39a92f08759aaaf7176bcc2a3d612d3bc0c"
+    "checklist": {
+      "label": "콘텐츠 작성 가이드 실전편",
+      "url": "https://m.blog.naver.com/naver_search/224305800678",
+      "chars": 2190,
+      "sha256": "8712e225f65643a69795eccbd0797db5122ee5af63504d4b6b2a69e238528a3d"
+    },
+    "ai": {
+      "label": "AI 활용 글의 검색 노출 정책",
+      "url": "https://m.blog.naver.com/naver_search/223367781299",
+      "chars": 1629,
+      "sha256": "96f53330fcad9e3f2738655a0e1af632a8ffb36bd1baaaffa235903ec53cba21"
     },
     "citation": {
+      "label": "AI 브리핑 인용수",
+      "url": "https://help.naver.com/service/30056/contents/25217?lang=ko",
       "chars": 489,
       "sha256": "8bcb4614eb1cd5b9933f44014f8dfd55098b8ee22568af92410fe351e4e3a540"
+    },
+    "exposure": {
+      "label": "검색 노출 분석",
+      "url": "https://help.naver.com/service/23038/contents/14624?lang=ko",
+      "chars": 452,
+      "sha256": "ce87b1b2bb626afe7d4df721d88fa39a92f08759aaaf7176bcc2a3d612d3bc0c"
     }
   }
 }
