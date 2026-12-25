@@ -193,22 +193,36 @@ class RunTest(unittest.TestCase):
                 trial.read_check(reply)
 
     def test_the_published_requests(self):
-        rows = trial.read_requests(ROOT / "evals" / "trial-v0.4.0.jsonl", 3, None)
-        self.assertEqual(len(rows), 300)
-        short = trial.read_requests(ROOT / "evals" / "trial-v0.4.0.jsonl", 3, 10)
-        self.assertEqual({row["kind"] for row in short}, {row["kind"] for row in rows})
-        self.assertEqual(short, trial.read_requests(ROOT / "evals" / "trial-v0.4.0.jsonl", 3, 10))
+        for name, test in (("trial-v0.5.0.jsonl", 1), ("trial-v0.4.0.jsonl", 3)):
+            with self.subTest(file=name):
+                path = ROOT / "evals" / name
+                rows, short = trial.read_requests(path, test, None), trial.read_requests(path, test, 10)
+                self.assertEqual(len(rows), 300)
+                self.assertEqual({row["kind"] for row in short}, {row["kind"] for row in rows})
+                self.assertEqual(short, trial.read_requests(path, test, 10))
+        self.assertEqual(len(trial.read_requests(ROOT / "evals" / "trial-v0.5.0.jsonl", None, None)), 400)
         self.assertEqual(len(trial.read_requests(ROOT / "evals" / "cases.jsonl", None, 1000)), 60)
         self.assertTrue(all("review" in row for row in trial.read_requests(ROOT / "evals" / "cases.jsonl", None, None)))
         with self.assertRaises(trial.TrialError):
             trial.read_requests(ROOT / "evals" / "trial-v0.4.0.jsonl", None, None)  # The three tests use the same ids.
 
-    def test_the_interval_is_the_one_of_the_record(self):
-        with (ROOT / "evals" / "trial-v0.4.0.jsonl").open(encoding="utf-8") as lines:
-            rows = [row for row in map(json.loads, lines) if row["test"] == 3]
-        found = trial.gap([row["with"]["overall"] - row["without"]["overall"] for row in rows])
-        self.assertEqual(found, "+0.10 (+0.04 ~ +0.15)")
+    def test_the_default_is_the_newest_trial(self):
+        """Without a file of requests the tool takes the 300 mixed ones of the last trial, as its help says."""
+        ai, out = FakeAI(), io.StringIO()
+        with patch.object(trial, "ask", ai), contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = trial.main([str(self.out), "--answer", "write", "--judge", "read", "--limit", "4", "--draws", "1"])
+        self.assertEqual((code, len(ai.asked)), (0, 4 * 2 + 4 * 2))
+        self.assertIn("부탁 4건, 판정 8번", out.getvalue().splitlines())
+        newest = max((ROOT / "evals").glob("trial-v*.jsonl"), key=lambda path: [int(part) for part in re.findall(r"\d+", path.name)])
+        wanted = [row["request"] for row in trial.read_requests(newest.with_name(re.match(r"trial-v\d+\.\d+\.\d+", newest.name)[0] + ".jsonl"), 1, 4)]
+        for request in wanted:
+            self.assertEqual(sum(request in prompt for _, prompt in ai.asked), 4)
 
+    def test_the_interval_is_the_one_of_the_record(self):
+        for name, test, printed in (("trial-v0.5.0.jsonl", 1, "+0.08 (+0.03 ~ +0.13)"), ("trial-v0.4.0.jsonl", 3, "+0.10 (+0.04 ~ +0.15)")):
+            with (ROOT / "evals" / name).open(encoding="utf-8") as lines:
+                rows = [row for row in map(json.loads, lines) if row["test"] == test]
+            self.assertEqual(trial.gap([row["with"]["overall"] - row["without"]["overall"] for row in rows]), printed)
 
     def test_a_file_of_requests_with_a_mistake(self):
         path = self.base / "mine.jsonl"

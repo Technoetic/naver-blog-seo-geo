@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The release to check, for example v0.4.1. Empty means the latest one.
+        description: The release to check, for example v0.5.0. Empty means the latest one.
         required: false
 
 permissions:

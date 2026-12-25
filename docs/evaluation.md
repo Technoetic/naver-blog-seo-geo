@@ -118,13 +118,13 @@ python evaluate.py --responses examples/responses.sample.jsonl --id write-01 --i
 
 ### 답을 받고 채점하는 일을 AI에게 맡기기
 
-명령줄에서 부를 수 있는 AI가 있다면 [run_trial.py](../scripts/run_trial.py)가 60건의 답을 스킬을 넣어 한 번, 빼고 한 번 받습니다. 그런 다음 위에 적은 글로 순서를 바꿔 가며 판정하게 하고, 맞는 답과 틀린 답을 셉니다. `--answer`와 `--judge`에 적을 명령의 예는 [시험 기록](trial-v0.4.0.md#run-again)에 있습니다.
+명령줄에서 부를 수 있는 AI가 있다면 [run_trial.py](../scripts/run_trial.py)가 60건의 답을 스킬을 넣어 한 번, 빼고 한 번 받습니다. 그런 다음 위에 적은 글로 순서를 바꿔 가며 판정하게 하고, 맞는 답과 틀린 답을 셉니다. `--answer`와 `--judge`에 적을 명령의 예는 [시험 기록](trial-v0.5.0.md#run-again)에 있습니다.
 
 ```sh
 python scripts/run_trial.py ../cases-1 --requests evals/cases.jsonl --answer "답을 쓰는 AI의 명령" --judge "첫째 심사 AI의 명령" --judge "둘째 심사 AI의 명령"
 ```
 
-심사 AI 하나가 답마다 두 번 판정합니다. `--judge`를 하나만 적어도 되지만, 판정이 두 번뿐이라 ‘모두 맞음’이 더 쉽게 나옵니다. [공개한 결과](trial-v0.4.0.md#fixed-requests)는 Claude Opus 5.6과 Claude Sonnet 5.6이 두 번씩, 모두 네 번 판정한 것입니다.
+심사 AI 하나가 답마다 두 번 판정합니다. `--judge`를 하나만 적어도 되지만, 판정이 두 번뿐이라 ‘모두 맞음’이 더 쉽게 나옵니다. [공개한 결과](trial-v0.5.0.md#fixed-requests)는 Claude Opus 5.6과 Claude Sonnet 5.6이 두 번씩, 모두 네 번 판정한 것입니다.
 
 ## 결과 읽기
 

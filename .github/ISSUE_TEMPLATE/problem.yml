@@ -44,7 +44,7 @@ body:
     attributes:
       label: 버전
       description: 받은 스킬의 버전과, Aside를 쓰신다면 Aside의 버전입니다. 모르면 비워 두셔도 됩니다.
-      placeholder: '예: 스킬 v0.4.1, Aside 2.0.2651.161'
+      placeholder: '예: 스킬 v0.5.0, Aside 2.0.2651.161'
   - type: checkboxes
     id: private
     attributes:
