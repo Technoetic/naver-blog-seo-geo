@@ -357,7 +357,7 @@ def main(argv=None):
     parser.add_argument("--judge", required=True, action="append", metavar="명령",
                         help="고르는 AI를 부르는 명령. AI마다 순서를 바꿔 두 번 고릅니다. 두 번 적으면 두 AI가 모두 네 번 고릅니다")
     parser.add_argument("--requests", type=Path, metavar="파일", help="부탁 파일. 줄마다 review가 있으면(evals/cases.jsonl) 맞고 틀림을 판정합니다")
-    parser.add_argument("--test", type=int, metavar="N", help="부탁 파일의 몇째 시험인지. 기본은 v0.5.0 시험의 첫째(여러 가지를 섞은 300건)")
+    parser.add_argument("--test", type=int, metavar="N", help="부탁 파일의 몇째 시험인지. 적지 않으면 v0.5.0 시험의 첫째(여러 가지를 섞은 300건)이고, --requests를 적었으면 파일 전체")
     parser.add_argument("--skill", type=Path, default=ROOT / "skills" / "naver-blog" / "SKILL.md", metavar="파일", help="시험할 본문. 기본은 이 저장소의 SKILL.md")
     parser.add_argument("--against", type=Path, metavar="파일", help="스킬 없는 답 대신 견줄 다른 본문")
     parser.add_argument("--limit", type=positive, metavar="N", help="부탁 N건만 골라 짧게 해 보기. 늘 같은 부탁을 고릅니다")
