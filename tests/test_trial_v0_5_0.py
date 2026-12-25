@@ -280,6 +280,16 @@ class ResultTest(NewRecordCase):
 
         self.assertIn(f"상관계수 {rounded(correlation(votes['mixed']))}, Claude Opus 5.6은 {rounded(correlation(gaps(self.mixed)))}", self.page)
 
+    def test_the_length_of_the_answers(self):
+        """The plan promised to report it."""
+        def length(rows, side):
+            return f"{rounded(statistics.mean(statistics.mean(map(len, self.answers[row['id']][side])) for row in rows), 0):,}자"
+
+        said = [f"{name} {length(rows, 'with')}({'스킬이 없으면 ' if name == '새 글이' else ''}{length(rows, 'without')})" for name, rows in (
+            ("새 글이", self.of_kind("새 글")), ("작은 일이", self.of_kind("작은 일")), ("검토와 상담이", self.of_kind("검토와 상담")), ("숫자 150건이", self.numbers))]
+        self.assertIn(f"- 답의 길이는 평균으로 {', '.join(said)}입니다.", self.page)
+        self.assertIn("답 길이", self.plan)
+
     def test_the_drafts(self):
         rows = self.table(self.page, "문안", "무엇이 다른가", "숫자 135건, 스킬 없는 답과 비교", "숫자 45건, 스킬 없는 답과 비교")
         found = {}
