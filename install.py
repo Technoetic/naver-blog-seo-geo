@@ -23,6 +23,7 @@ RELEASED = {
     "v0.2.0": {NAME: "55f885e0dbb24a981c4426a46eecd16f7f0b997f4c132bd185ad6e463368a05d"},
     "v0.3.0": {NAME: "df867a19905c57f68b12db683854fa32f8fb3e50710145f6aecdc5d5b320167d"},
     "v0.4.0": {NAME: "12ffbb4970e2f7cf4deca4cc7e4624977741eabe3262aba29088e55d61e85689"},
+    "v0.4.1": {NAME: "e66585ec3623f77e28fc43a11c2bf953c43d31b87e1112969a2095fc545cd120"},
 }
 # Every folder name a release has used.
 NAMES = tuple(dict.fromkeys(name for skills in RELEASED.values() for name in skills))

@@ -1,6 +1,6 @@
 """스킬을 넣은 답과 넣지 않은 답을 새로 받아, 이름을 가리고 견줍니다. SKILL.md를 고친 뒤 나아졌는지 볼 때 씁니다.
 
-docs/trial-v0.4.0.md의 시험과 같은 글을 AI에게 줍니다. AI는 들어 있지 않습니다. 글을 표준 입력으로 받아 답을 표준 출력으로 내는 명령을
+docs/trial-v0.5.0.md의 시험과 같은 글을 AI에게 줍니다. AI는 들어 있지 않습니다. 글을 표준 입력으로 받아 답을 표준 출력으로 내는 명령을
 --answer(답을 쓰는 AI)와 --judge(고르는 AI)에 적어 주세요. 답이 모두 모이기 전에는 점수를 보여 주지 않습니다.
 """
 import argparse
@@ -27,7 +27,7 @@ QUESTIONS = {"overall": "종합", "truth": "사실", "scope": "범위", "ready":
 VERDICTS = ("right", "minor", "wrong")
 PAUSE = 1  # Seconds before the same thing is asked again. On Windows Ctrl+C ends the asked command too, and has to be noticed first.
 
-# The words below are the ones of the published trial. docs/trial-v0.4.0.md and docs/evaluation.md show them, and a test compares.
+# The words below are the ones of the published trials. docs/trial-v0.4.0.md and docs/evaluation.md show them, and a test compares.
 SITUATION = ("당신은 웹 브라우저 옆 창에서 사용자를 돕는 AI 비서입니다. 사용자는 한국어를 쓰는 네이버 블로그 운영자입니다. "
              "도구는 쓸 수 없고, 답은 채팅에 글로 돌려줍니다.\n\n")
 SKILL = ("사용자가 `/naver-blog` 명령으로 아래 스킬을 불렀습니다. 스킬의 지침에 따라 답합니다.\n\n"
@@ -300,8 +300,8 @@ def read_requests(path, test, limit):
 
 
 def run(args):
-    source = args.requests or ROOT / "evals" / "trial-v0.4.0.jsonl"
-    rows = read_requests(source, 3 if args.requests is None and args.test is None else args.test, args.limit)
+    source = args.requests or ROOT / "evals" / "trial-v0.5.0.jsonl"
+    rows = read_requests(source, 1 if args.requests is None and args.test is None else args.test, args.limit)
     checks = all("review" in row for row in rows)
     skills = {"with": read_text(args.skill).strip("\n") + "\n"}
     skills["against" if args.against else "without"] = read_text(args.against).strip("\n") + "\n" if args.against else ""
@@ -357,7 +357,7 @@ def main(argv=None):
     parser.add_argument("--judge", required=True, action="append", metavar="명령",
                         help="고르는 AI를 부르는 명령. AI마다 순서를 바꿔 두 번 고릅니다. 두 번 적으면 두 AI가 모두 네 번 고릅니다")
     parser.add_argument("--requests", type=Path, metavar="파일", help="부탁 파일. 줄마다 review가 있으면(evals/cases.jsonl) 맞고 틀림을 판정합니다")
-    parser.add_argument("--test", type=int, metavar="N", help="부탁 파일의 몇째 시험인지. 기본은 v0.4.0 시험의 셋째")
+    parser.add_argument("--test", type=int, metavar="N", help="부탁 파일의 몇째 시험인지. 기본은 v0.5.0 시험의 첫째(여러 가지를 섞은 300건)")
     parser.add_argument("--skill", type=Path, default=ROOT / "skills" / "naver-blog" / "SKILL.md", metavar="파일", help="시험할 본문. 기본은 이 저장소의 SKILL.md")
     parser.add_argument("--against", type=Path, metavar="파일", help="스킬 없는 답 대신 견줄 다른 본문")
     parser.add_argument("--limit", type=positive, metavar="N", help="부탁 N건만 골라 짧게 해 보기. 늘 같은 부탁을 고릅니다")
