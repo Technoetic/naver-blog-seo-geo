@@ -231,7 +231,12 @@ class ResultTest(NewRecordCase):
         self.assertLessEqual(closed, 2)
         self.assertLessEqual(opened, plain)
         self.assertGreaterEqual(right, MARK)
-        self.assertEqual([rows[letter][2] for letter in "DEF"], [f"{closed}개. 겨우 넘음", f"{opened}개와 {plain}개. 겨우 넘음", f"{right}건과 {never}건. 넘음"])
+        self.assertEqual([rows[letter][2] for letter in "DEF"], [f"{closed}개. 겨우 넘음", f"{opened}개와 {plain}개. 겨우 넘음", f"{right}건과 {never}건. 겨우 넘음"])
+        worst = max(verdicts.count("wrong") for verdicts in self.verdicts("v0.5.0").values())
+        self.assertEqual((closed, opened - plain, worst), (2, 0, 3))  # One more wrong answer or verdict, and D, E or F is missed.
+        self.assertIn("**다만 D, E, F는 하나만 더 틀렸어도 넘지 못했을 만큼 아슬아슬했고", self.page)
+        for text in (self.readme, page("CHANGELOG.md")):
+            self.assertIn("세 가지는 겨우 넘었고, 그 가운데 요금에 관한 하나는 세는 방법에 따라 넘지 못했다고 볼 수도 있습니다", text)
         self.assertTrue(all(rows[letter][2].endswith(". 넘음") for letter in "ABC"))
         marks = {row[0]: row[2] for row in self.table(self.plan, "번호", "무엇", "선")}
         for letter, words in {"A": "−0.05", "D": "2개 이하", "E": "많지 않음", "F": f"{MARK}건 이상"}.items():
@@ -328,6 +333,7 @@ class ResultTest(NewRecordCase):
         again = gaps(found["v0.4.1 and itself", "v0.4.1", "62 with a topic only"], sides=PAIR)
         difference, interval = re.search(r"그날 받은 쪽이 (\d\.\d\d)점 낮게 나왔기 때문입니다\(구간 (.+?)\)", self.page).groups()
         self.check_gap(again, "−" + difference, interval)
+        self.assertIn(f"글감만 준 정보 글 62건에서는 같은 본문인데도 그날 받은 답이 {difference}점(구간 {interval}) 낮았고", self.page)
 
 
 class FeesTest(NewRecordCase):
@@ -491,6 +497,12 @@ class FixedRequestsTest(NewRecordCase):
         self.assertIn(f"먼저 해 보았을 때는 {len(all_say('right', before))}건과 {len(all_say('wrong', before))}건이었고, 표의 {len(all_say('right', new))}건은 답을 새로 받아", self.page)
         self.assertEqual({key for key, verdicts in before.items() if set(verdicts) != {"right"}}, set(list(said)[:3]))
         self.assertIn("앞의 세 건은 먼저 해 보았을 때도 빠졌고, 뒤의 두 건은 그때는 맞았습니다", self.page)
+        draft = self.verdicts("v0.5.0 draft 6")  # The draft before the published text was graded on the same sixty.
+        self.assertEqual(set(all_say("wrong", draft)), {"edit-11"})
+        self.assertIn(f"6번 문안으로는 {len(all_say('right', draft))}건이 맞았지만 `edit-11` 한 건이 네 번 모두 틀려 합격선을 넘지 못했습니다", self.page)
+        self.assertEqual([sorted(run["edit-11"]) for run in (new, before)], [["minor", "wrong", "wrong", "wrong"], ["minor", "right", "right", "right"]])
+        for sentence in ("`edit-11`이 네 번 가운데 세 번 틀리고 한 번은 조금 어긋났습니다", "이 본문으로 먼저 해 보았을 때 네 번 가운데 세 번 맞았고, 표의 시험에서는 세 번 틀렸습니다"):
+            self.assertIn(sentence, self.page)
 
     def test_the_answers_from_inside_aside(self):
         """Three answers, from another model than the one of the trial. Each has the amount of the official page, its link and the day."""
@@ -508,8 +520,12 @@ class FixedRequestsTest(NewRecordCase):
             self.assertIn(official, row["response"])
         self.assertEqual(sum("<citation …>" in row["response"] for row in self.inside), 2)
         shortest, longest = (divmod(find(row["seconds"] for row in self.inside), 60) for find in (min, max))
-        for sentence in ("한 건에 {}분 {}초에서 {}분 {}초가 걸렸습니다".format(*shortest, *longest), "두 답에는 Aside가 출처를 표시할 때 쓰는 태그(`<citation …>`)가 글자 그대로", "세 답 모두 공식 사이트에서 지금 금액을 찾아 확인한 날짜와 링크를 달았고, 빈칸은 없었습니다"):
+        for sentence in ("한 건에 {}분 {}초에서 {}분 {}초가 걸렸습니다".format(*shortest, *longest), "두 답에는 Aside가 출처를 표시할 때 쓰는 태그(`<citation …>`)가 글자 그대로", "세 답 모두 물어본 요금에 공식 사이트의 링크와 확인한 날짜를 달았고, 빈칸은 없었습니다",
+                         "여권 답에 적힌 사진값과 온라인 결제 이용료에는 링크가 없습니다"):
             self.assertIn(sentence, self.page)
+        costs = [line for line in self.inside[-1]["response"].splitlines() if "사진값" in line or "이용료" in line]
+        self.assertEqual(["http" in line for line in costs], [False] * len(costs))
+        self.assertGreaterEqual(len(costs), 2)
 
 
 class OtherPagesTest(NewRecordCase):
@@ -529,7 +545,8 @@ class OtherPagesTest(NewRecordCase):
         means = [str(rounded(statistics.mean(row[side][question] for row in self.mixed))) for question in ("truth", "overall") for side in ("without", "with")]
         memo = [str(rounded(statistics.mean(gaps(self.memo, question)))) for question in ("truth", "overall")]
         shown = next(row for row in self.rows if row["id"] == "nc01")
-        chosen = [str(rounded(value)) for value in (gaps([shown])[0], statistics.mean(gaps(self.numbers)))]
+        chosen = [str(rounded(value)) for value in (gaps([shown])[0], -gaps([shown], "truth")[0], statistics.mean(gaps(self.numbers)))]
+        self.assertIn("스킬 있는 답이 종합 점수에서 {}점 앞섰지만 사실 점수는 {}점 낮았습니다. 숫자 부탁 전체에서는 종합 점수의 차이가 평균 {}점입니다".format(*chosen), self.readme)
         self.assertEqual(re.findall(r"(\d\.\d\d)점", self.readme), [*chosen, *memo, *means])
         for sentence in ("새로 지은 부탁 300건을", "모두 1,200번 고른 비율", "같은 부탁 300건에서", f"스킬 있는 답이 {self.second(self.mixed).replace('건 대 ', '건, 스킬 없는 답이 ')} 앞섰습니다",
                          f"메모를 보내고 부탁한 글({self.second(self.memo)})에서 차이가 컸습니다", "작은 일에서만 우연이라고 보기 어려운 차이가 났습니다",
@@ -602,7 +619,7 @@ class OtherPagesTest(NewRecordCase):
             self.assertNotIn(feeling, memo)
 
     def test_the_other_pages(self):
-        changes, guide = page("CHANGELOG.md").split("\n## ")[1], page("CONTRIBUTING.md")
+        changes, guide = next(part for part in page("CHANGELOG.md").split("\n## ") if part.startswith("v0.5.0 (")), page("CONTRIBUTING.md")
         money = {name: len(self.wrong(name, money=True)) for name in FEES}
         found = {}
         for row in self.drafts:
