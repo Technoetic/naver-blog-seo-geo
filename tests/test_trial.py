@@ -379,7 +379,7 @@ class FixedRequestsTest(OldRecordCase):
             self.assertEqual((right, wrong), tuple(f"{len(all_say(verdict, found))}건" for verdict in ("right", "wrong")), name)
         self.assertEqual(len(all_say("wrong", self.verdicts("discarded"))), 2)
         plain = [row for row in self.cases if (row["model"], row["skill"]) == (TERRA, "none")]
-        marked = [{row["id"]: row["verdicts"] for row in plain}] + [{row["id"]: row["again"][name] for row in plain} for name in plain[0]["again"] if name != "v0.5.0"]
+        marked = [{row["id"]: row["verdicts"] for row in plain}] + [{row["id"]: row["again"][name] for row in plain} for name in plain[0]["again"] if not name.startswith("v0.5.0")]
         self.assertEqual(len(marked), 6)  # One more grading, beside a draft between two tests, is not in the file. The page says so.
         self.assertIn("일곱 번 채점한 결과가", self.page)
         for verdict, cell in zip(("right", "wrong"), rows[-1][1:]):

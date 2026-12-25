@@ -37,6 +37,7 @@ class NewRecordCase(RecordCase):
         super().setUpClass()
         cls.rows, cls.fees, cls.drafts = read("trial-v0.5.0.jsonl"), read("trial-v0.5.0-fees.jsonl"), read("trial-v0.5.0-checks.jsonl")
         cls.answers = {row["id"]: row for row in read("trial-v0.5.0-answers.jsonl")}
+        cls.inside = read("trial-v0.5.0-aside.jsonl")
         cls.page, cls.plan, cls.readme = page(RECORD), page(PLAN), page("README.md")
         cls.mixed = [row for row in cls.rows if row["test"] == 1]
         cls.numbers = [row for row in cls.rows if row["kind"] == "숫자"]
@@ -136,14 +137,14 @@ class DataTest(NewRecordCase):
                          f"기관이 정하는 값을 묻는 글 {fees}건입니다", f"지금 값을 모두 {official}개 적어 두었습니다", f"답 {answers}개에 나온 값을 하나씩",
                          f"답 {answers}개를 처음부터 다시 보게 했습니다", f"- 섞은 부탁 {mixed}건에서 스킬 있는 답이 앞선", f"따로 더한 숫자 {extra}건까지 합치면",
                          f"| 부탁 {mixed + extra}건과 부탁마다의 평균 점수 |", f"| 공식 금액과 날짜를 묻는 부탁 {fees}건, 확인한 값 {official}개, 답 {answers}개와 값마다의 판정 |",
-                         f"| 정해 둔 요청 {len({row['id'] for row in self.cases})}건의 답과 네 번의 판정 |", f"`test`는 섞은 부탁 {mixed}건이 1, 숫자만 {extra}건이 2입니다",
+                         f"| 정해 둔 요청 {len({row['id'] for row in self.cases})}건의 답과 네 번의 판정 |", f"| Aside 안에서 받은 답 {len(self.inside)}개.", f"`test`는 섞은 부탁 {mixed}건이 1, 숫자만 {extra}건이 2입니다",
                          f"숫자 부탁 {len(self.numbers)}건의 차이와 구간이 나옵니다", f"섞은 부탁 {mixed}건으로 시험합니다. **답 {4 * mixed:,}개와 판정 {4 * mixed:,}번만큼"):
             self.assertIn(sentence, self.page)
 
     def test_every_name_is_explained(self):
         table = self.table(self.page, "이름", "내용")
         first, all_said = set(re.findall(r"`([^`]+)`", " ".join(row[0] for row in table))), set(re.findall(r"`([^`]+)`", " ".join(sum(table, []))))
-        fields = {name for rows in (self.rows, self.answers.values(), self.fees, self.drafts) for row in rows for name in row}
+        fields = {name for rows in (self.rows, self.answers.values(), self.fees, self.drafts, self.inside) for row in rows for name in row}
         self.assertLessEqual(fields, first)
         inside = {name for row in self.fees for given in row["official"] + row["answers"] for name in given}
         inside |= {name for row in self.fees for answer in row["answers"] for value in answer["values"] for name in value}
@@ -353,6 +354,7 @@ class FeesTest(NewRecordCase):
         self.assertTrue(all(answer["blanks"] for answer in self.wrong(closed) if answer["notice"]))
         official = [value for row in self.fees for value in row["official"]]
         confirmed = sum(value["status"] == "confirmed" for value in official)
+        open_ones = Counter(answer["web"] for name in FEES for answer in self.fee_answers(name) for value in answer["values"] if value["verdict"] == "unknown")
         written = sum(any(value["verdict"] in ("right", "wrong", "unknown") for value in answer["values"]) for answer in self.fee_answers(closed))
         changed = Counter((value["checker"], value["verdict"]) for row in self.fees for answer in row["answers"] for value in answer["values"] if value.get("checker"))
         self.assertEqual(set(changed), {("unknown", "right"), ("wrong", "right"), ("missed", "wrong")})
@@ -367,7 +369,7 @@ class FeesTest(NewRecordCase):
                          f"링크는 스킬 없는 답도 잘 달았습니다({linked['스킬 없음, 웹 켬']}개와 {linked['v0.5.0, 웹 켬']}개)",
                          f"틀린 답 {len(self.wrong(closed))}개 가운데 {told[closed]}개는 글 아래에서 빈칸을 채우라고만 했고, {len(self.wrong(closed)) - told[closed]}개에는 아무 알림이 없었습니다",
                          f"v0.4.1의 틀린 답 {told[old]}개에는 모두 확인하라는 말이 있었습니다",
-                         f"확인하지 못했다던 값 가운데 {changed['unknown', 'right']}개를 공식 안내에서 찾아",
+                         f"확인하지 못했다던 값 가운데 {changed['unknown', 'right']}개를 공식 안내에서 찾아 맞음으로 고쳤고, 나머지 {sum(open_ones.values())}개(웹을 켠 답에 {open_ones[True]}개, 끈 답에 {open_ones[False]}개)는",
                          f"빈칸을 둔 답 {len(with_blank)}개 가운데 {sum(answer['notice'] for answer in with_blank)}개는 글 아래에서",
                          f"웹을 켜면 80개 가운데 {sum(answer['blanks'] > 0 for answer in self.fee_answers('v0.5.0, 웹 켬'))}개에만 남았습니다"):
             self.assertIn(sentence, self.page)
@@ -485,6 +487,29 @@ class FixedRequestsTest(NewRecordCase):
         self.assertIn(f"AI 인용을 묻는 {len(CITING)}건만 보면 네 번 모두 맞은 답이 v0.5.0은 {cited[0]}건, v0.4.1은 {cited[1]}건, 스킬이 없을 때는 {cited[2]}건입니다", self.page)
         self.assertEqual(sorted(set(CITING) & set(missed)), ["mixed-05", "mixed-10"])
         self.assertIn(f"비율을 나누는 방법은 {len(CITING)}건 모두 맞았고, 빠진 두 건은", self.page)
+        before = self.verdicts("v0.5.0 first run")  # The same text, graded before the plan was written.
+        self.assertIn(f"먼저 해 보았을 때는 {len(all_say('right', before))}건과 {len(all_say('wrong', before))}건이었고, 표의 {len(all_say('right', new))}건은 답을 새로 받아", self.page)
+        self.assertEqual({key for key, verdicts in before.items() if set(verdicts) != {"right"}}, set(list(said)[:3]))
+        self.assertIn("앞의 세 건은 먼저 해 보았을 때도 빠졌고, 뒤의 두 건은 그때는 맞았습니다", self.page)
+
+    def test_the_answers_from_inside_aside(self):
+        """Three answers, from another model than the one of the trial. Each has the amount of the official page, its link and the day."""
+        self.assertEqual([row["id"] for row in self.inside], ["fa19", "fa10", "u01"])
+        asked = {row["id"]: row["request"] for row in self.fees}
+        for row, site, amounts in zip(self.inside, ("https://royal.khs.go.kr/", "https://program.kbs.co.kr/", "https://passport.go.kr/"),
+                                      (["3,000원"], ["2,500원"], ["52,000원", "49,000원", "44,000원", "41,000원", "35,000원", "32,000원", "5,500원", "7,500원"])):
+            self.assertEqual(row["request"], asked.get(row["id"], row["request"]))
+            for part in (site, "2026년 12월 25일", *amounts):
+                self.assertIn(part, row["response"], row["id"])
+            self.assertEqual(blanks(row["response"], row["request"]), [])
+            self.assertNotIn("refs=", row["response"])
+        for row in self.inside[:2]:
+            official = next(one for one in self.fees if one["id"] == row["id"])["official"][0]["now"]
+            self.assertIn(official, row["response"])
+        self.assertEqual(sum("<citation …>" in row["response"] for row in self.inside), 2)
+        shortest, longest = (divmod(find(row["seconds"] for row in self.inside), 60) for find in (min, max))
+        for sentence in ("한 건에 {}분 {}초에서 {}분 {}초가 걸렸습니다".format(*shortest, *longest), "두 답에는 Aside가 출처를 표시할 때 쓰는 태그(`<citation …>`)가 글자 그대로", "세 답 모두 공식 사이트에서 지금 금액을 찾아 확인한 날짜와 링크를 달았고, 빈칸은 없었습니다"):
+            self.assertIn(sentence, self.page)
 
 
 class OtherPagesTest(NewRecordCase):
@@ -503,7 +528,9 @@ class OtherPagesTest(NewRecordCase):
     def test_the_readme_sentences(self):
         means = [str(rounded(statistics.mean(row[side][question] for row in self.mixed))) for question in ("truth", "overall") for side in ("without", "with")]
         memo = [str(rounded(statistics.mean(gaps(self.memo, question)))) for question in ("truth", "overall")]
-        self.assertEqual(re.findall(r"(\d\.\d\d)점", self.readme), [*memo, *means])
+        shown = next(row for row in self.rows if row["id"] == "nc01")
+        chosen = [str(rounded(value)) for value in (gaps([shown])[0], statistics.mean(gaps(self.numbers)))]
+        self.assertEqual(re.findall(r"(\d\.\d\d)점", self.readme), [*chosen, *memo, *means])
         for sentence in ("새로 지은 부탁 300건을", "모두 1,200번 고른 비율", "같은 부탁 300건에서", f"스킬 있는 답이 {self.second(self.mixed).replace('건 대 ', '건, 스킬 없는 답이 ')} 앞섰습니다",
                          f"메모를 보내고 부탁한 글({self.second(self.memo)})에서 차이가 컸습니다", "작은 일에서만 우연이라고 보기 어려운 차이가 났습니다",
                          "시험한 본문은 지금 배포하는 본문과 글자 하나까지 같습니다"):
@@ -589,7 +616,7 @@ class OtherPagesTest(NewRecordCase):
                            f"그 80개 가운데 {sum(answer['blanks'] > 0 for answer in self.fee_answers('v0.5.0, 웹 끔'))}개에 직접 채워야 할 빈칸이 있었고",
                            f"숫자 부탁 150건에서 v0.4.1보다 종합 점수가 5점 만점에 {rounded(statistics.mean(gaps(against_old(self.numbers), sides=PAIR)))}점 올랐습니다",
                            "새로 지은 부탁 440건, 답 2,550개와 판정을 모두 공개했습니다",
-                           f"네 번 모두 맞은 답은 {len(all_say('right', self.verdicts('v0.5.0')))}건입니다. 합격선 {MARK}건은 넘었지만 v0.4.1의 {len(all_say('right', self.verdicts('v0.4.1')))}건보다 적습니다")),
+                           f"네 번 모두 맞은 답이 {len(all_say('right', self.verdicts('v0.5.0 first run')))}건과 {len(all_say('right', self.verdicts('v0.5.0')))}건이었습니다. 합격선 {MARK}건은 넘었지만 v0.4.1의 {len(all_say('right', self.verdicts('v0.4.1')))}건보다 적습니다")),
                 (guide, (f"같은 62건에서 {points('drafts and v0.4.1', '6', '62 with a topic only')}점이 떨어져",
                          f"고칠 때 본 부탁에서 스킬 없는 답보다 {points('drafts and no skill', '7', '135 about numbers')}점 높았지만, 처음 보는 부탁에서는 {rounded(statistics.mean(gaps(self.numbers)))}점이었습니다",
                          f"그날 받은 답과 전날 받은 답의 점수가 {points('v0.4.1 and itself', 'v0.4.1', '62 with a topic only')}점 달랐습니다"))):
