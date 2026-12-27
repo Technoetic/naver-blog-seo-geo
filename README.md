@@ -1,18 +1,24 @@
 # 네이버 블로그 도우미
 
-<div align="center">
+<p>
   <a href="https://github.com/Technoetic/naver-blog-seo-geo/releases/latest"><img src="docs/art/badge-release.svg" alt="v0.5.0 릴리스"></a>
   <a href="https://aside.com/download"><img src="docs/art/badge-aside.svg" alt="Aside 데스크톱에서 사용"></a>
   <a href="LICENSE"><img src="docs/art/badge-license.svg" alt="MIT 라이선스"></a>
-</div>
+</p>
 
-**네이버 블로그 글을 쓰고, 고치고, 검토해 주는 한국어 AI 스킬입니다.** 메모 몇 줄을 보내면 제목부터 태그까지 갖춘 글 한 편을 써 줍니다. 제목이나 문단만 고쳐 달라고 해도 되고, 검색 유입률이나 AI 인용률을 계산해 달라고 해도 됩니다. 답은 채팅창에 나옵니다. **받은 글을 그대로 올리지 말고, [내가 겪은 일과 말투를 넣어 고친 다음](#before-posting) 직접 올려 주세요.**
+**네이버 블로그 글을 쓰고, 고치고, 검토해 주는 한국어 AI 스킬입니다.** 메모 몇 줄로 제목부터 태그까지 초안을 쓰거나, 문단·제목만 다듬고 검색 유입률과 AI 인용률을 계산해 채팅창에 돌려줍니다. **받은 글을 그대로 올리지 말고, [내가 겪은 일과 말투를 넣어 고친 다음](#before-posting) 직접 올려 주세요.**
 
-[설치하기](#install) · [Aside 없이 쓰기](#without-aside) · [이렇게 부탁하세요](#prompts) · [실제로 받은 답](#examples) · [써 보면 나은가요?](#results) · [AI 인용률](#citation)
+<!-- md-viz:start:working-example -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/working-example-dark.svg">
+  <img src="docs/art/working-example.svg" width="640" alt="/naver-blog가 경복궁 표값 부탁에서 웹 검색 여부에 따라 답을 나누는 실제 예시. 실제 시험 fa19의 경복궁 표값 부탁에 대해 웹을 볼 수 있으면 공식 사이트에서 확인한 만 25~64세 3,000원, 만 24세 이하·한복 무료와 링크·확인 날짜를 적고, 웹을 볼 수 없으면 기억으로 쓰지 않고 대괄호 빈칸과 공식 누리집 확인 안내를 남긴다">
+</picture>
+<!-- md-viz:end:working-example -->
 
-![/naver-blog. 네이버 블로그의 초안 작성, 문단 검토, 성과 해석](docs/art/hero.svg)
+[설치하기](#install) · [Aside 없이 쓰기](#without-aside) · [이렇게 부탁하세요](#prompts) · [실제로 받은 답](#examples) · [써 보면 나은가요?](#results) · [AI 인용률](#citation) · [알아 두세요](#before-posting)
 
-처음 보는 말이 있다면 이 네 가지만 알면 됩니다.
+<details>
+<summary>처음 보는 말 (Aside · 스킬 · SEO · GEO)</summary>
 
 | 말 | 뜻 |
 |---|---|
@@ -21,16 +27,18 @@
 | SEO | 네이버 검색에서 내 글을 찾기 쉽게 다듬는 일입니다. |
 | GEO | AI가 답할 때 내 글을 출처로 쓰기 쉽게 다듬는 일입니다. |
 
+</details>
+
 <a name="install"></a>
 
 ## 설치하기
 
 Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트하는 방법](docs/installation.md#update)을 먼저 봐 주세요.**
 
-1. [Aside](https://aside.com/download)를 설치하고 로그인합니다. Windows 10(22H2 이상)과 11, macOS 15 이상에서 됩니다.
+1. [Aside](https://aside.com/download)를 설치하고 로그인합니다(Windows 10 22H2 이상·11, macOS 15 이상).
 2. [naver-blog-skill.zip](https://github.com/Technoetic/naver-blog-seo-geo/releases/latest/download/naver-blog-skill.zip)을 내려받아 압축을 풉니다.
-3. Aside 사이드바의 계정 메뉴에서 **설정**(Settings)을 열고 **기능 > 스킬**(Capabilities > Skills)로 가서 **가져오기**(Import)를 누릅니다. 압축을 푼 곳에서 `SKILL.md`가 들어 있는 `naver-blog` 폴더를 고릅니다.
-4. 도구 막대의 **Ask Aside**를 누르거나 <kbd>Ctrl</kbd>+<kbd>E</kbd>(Mac은 <kbd>Cmd</kbd>+<kbd>E</kbd>)를 눌러 채팅창을 엽니다. `/naver-blog`를 입력하고 <kbd>Tab</kbd>을 누릅니다. 명령이 선택되면 끝입니다.
+3. Aside 사이드바의 계정 메뉴에서 **설정**(Settings) → **기능 > 스킬**(Capabilities > Skills) → **가져오기**(Import)를 눌러, `SKILL.md`가 들어 있는 `naver-blog` 폴더를 고릅니다.
+4. 도구 막대의 **Ask Aside** 또는 <kbd>Ctrl</kbd>+<kbd>E</kbd>(Mac은 <kbd>Cmd</kbd>+<kbd>E</kbd>)로 채팅창을 열고 `/naver-blog` 입력 뒤 <kbd>Tab</kbd>을 눌러 선택합니다.
 
 > [!NOTE]
 > **가져오기 단추를 직접 눌러 보는 시험과, 설치한 새 스킬을 Aside에서 `/naver-blog`로 불러 보는 시험은 아직 하지 못했습니다.** 메뉴 이름은 Aside 앱에 든 한국어 글자와 [도움말](https://docs.aside.com/help/connectors-and-skills)에서 옮겼습니다. 잘 되지 않으면 [내용 붙여 넣기](docs/installation.md#paste)나 [설치 프로그램](docs/installation.md#installer)을 써 보세요. 붙여 넣기 화면도 눌러 보지는 못했습니다. 막히는 곳은 [이슈](https://github.com/Technoetic/naver-blog-seo-geo/issues/new/choose)로 알려 주세요.
@@ -41,15 +49,15 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 
 ### Aside 없이 쓰기
 
-스킬은 [SKILL.md](skills/naver-blog/SKILL.md)라는 글 파일 하나입니다. 그래서 다른 AI에게도 읽혀 줄 수 있습니다.
+스킬은 [SKILL.md](skills/naver-blog/SKILL.md) 글 파일 하나라서 다른 AI에서도 쓸 수 있습니다.
 
 | 쓰는 AI | 방법 |
 |---|---|
-| 채팅창이 있는 AI | [SKILL.md](skills/naver-blog/SKILL.md)를 열어 오른쪽 위의 복사 단추(Copy raw file)를 누릅니다. 새 대화에 붙여 넣고 그 아래에 부탁을 적어 함께 보냅니다. 대화를 새로 열면 다시 붙여 넣어야 합니다. |
+| 채팅창이 있는 AI | [SKILL.md](skills/naver-blog/SKILL.md)에서 복사 단추(Copy raw file)를 눌러 새 대화에 붙여 넣고, 아래에 부탁을 적어 함께 보냅니다(새 대화마다 다시 붙여 넣기). |
 | Claude Code | [naver-blog-skill.zip](https://github.com/Technoetic/naver-blog-seo-geo/releases/latest/download/naver-blog-skill.zip)의 `naver-blog` 폴더를 작업 폴더의 `.claude/skills` 안에 넣고 `/naver-blog`로 부릅니다. |
 | Codex | 같은 폴더를 작업 폴더의 `.agents/skills` 안에 넣고 `$naver-blog`로 부릅니다. |
 
-아래의 [비교 시험](#results)도 첫째 방법처럼 스킬의 글을 부탁 앞에 붙여 보냈습니다. Claude Code와 Codex에서는 2026년 12월 25일에 Windows에서 불러 보고 답을 받았습니다. ChatGPT나 Gemini의 채팅 화면에서는 시험하지 못했습니다.
+아래의 [비교 시험](#results)도 첫째 방법처럼 본문을 부탁 앞에 붙여 보냈습니다. Claude Code와 Codex는 2026년 12월 25일 Windows에서 불러 답을 확인했고, ChatGPT나 Gemini 채팅 화면에서는 시험하지 못했습니다.
 
 <a name="prompts"></a>
 
@@ -67,17 +75,29 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 | 예전 글 정리 | 3년 전 글에 아직 사람이 오는데 그 가게가 없어졌어. 지울까, 고칠까? |
 | 숫자 읽기 | 지난달은 노출 3,000에 유입 90, 이번 달은 4,500에 108이야. 나빠진 거야? |
 
-> [!TIP]
-> 지금 보고 있는 글을 다루려면 그 페이지에서 <kbd>Ctrl</kbd>+<kbd>E</kbd>(Mac은 <kbd>Cmd</kbd>+<kbd>E</kbd>)로 채팅창을 열고, 입력창에 페이지 이름이 붙어 있는지 확인하세요. 비공개 초안처럼 AI가 읽지 못하는 글은 내용을 복사해 붙여 넣으면 됩니다.
+**보고 있는 글을 바로 다룰 때:** 그 페이지에서 <kbd>Ctrl</kbd>+<kbd>E</kbd>(Mac은 <kbd>Cmd</kbd>+<kbd>E</kbd>)로 채팅창을 열고 입력창에 페이지 이름이 붙어 있는지 확인하세요. 비공개 초안처럼 AI가 읽지 못하는 글은 내용을 복사해 붙여 넣으면 됩니다.
+
+[SKILL.md](skills/naver-blog/SKILL.md)는 공통 규칙을 먼저 적용한 뒤 부탁에 맞는 묶음 하나만 고르며, 네이버 공식 안내는 검토·상담이나 숫자 질문에서 기준·근거가 필요할 때만 참고합니다(글이나 작은 일의 결과에는 붙이지 않습니다).
+
+```mermaid
+flowchart LR
+    U["부탁<br>/naver-blog"] --> C["어떤 부탁이든<br>받은 사실만<br>요금·날짜 확인<br>채팅에만 출력"]
+    C --> W["새 글을 쓸 때<br>겪은 일 · 알리는 글<br>정보 글"]
+    C --> S["작은 일<br>고치기 · 제목 · 태그<br>줄이기"]
+    C --> R["검토와 상담<br>문제 지적 · 검색 누락<br>예전 글"]
+    C --> N["숫자를 물을 때<br>검색 유입률 · AI 인용률<br>트렌드"]
+    R -. 필요 시 .-> F["네이버가 밝힌 것<br>공식 안내 10편<br>(2026-12-24 확인)"]
+    N -. 필요 시 .-> F
+```
 
 <a name="examples"></a>
 
 ## 실제로 받은 답
 
-부탁은 지어낸 것이고, 답은 글자 하나 고치지 않고 옮겼습니다. 제목은 굵은 글씨로, 사진 설명은 표로 바꿔 실었습니다. 모두 스킬을 설치해서 부른 것이 아니라 스킬에 적힌 글(아래에서는 ‘본문’이라고 부릅니다)을 부탁 앞에 붙여 보내고 받았습니다.
+부탁은 지어낸 것이고, 답은 글자 하나 고치지 않고 옮겼습니다(제목은 굵은 글씨, 사진 설명은 표로 정리). 모두 스킬을 설치해 부른 것이 아니라 스킬 본문을 부탁 앞에 붙여 보낸 답입니다.
 
-- **통계 숫자와 입장료**는 지금 배포하는 본문으로 2026년 12월 25일에 받았습니다. Aside 화면이 아니라, Aside 새 계정의 기본 모델을 명령줄 도구로 불렀습니다. [비교 시험](docs/trial-v0.5.0.md)에 쓴 부탁이고, 두 번씩 받은 답 가운데 첫 번째입니다. **점수와 답을 다 본 뒤에 짧고 잘 나온 것으로 골랐으니, 평균적인 답으로 보지 마세요.** 통계 숫자 부탁에서 여기 실은 답은 스킬 없는 답과 종합 점수가 같았고, 사실 점수는 5점 만점에 1점 낮았습니다. 심사 AI는 ‘노출이 더 많이 줄어든 덕분에’라는 말이 어색하다고 했습니다. 두 번 받은 답을 평균하면 종합 점수는 0.25점 높고 사실 점수는 0.50점 낮습니다. 숫자 부탁 전체에서는 종합 점수의 차이가 평균 0.06점입니다.
-- **사진 설명과 여행 글**은 2026년 12월 24일에 Aside(Aside Normal)에서 받았습니다. 그 뒤로 본문을 여러 번 고쳤으니 지금은 다르게 나올 수 있습니다. 문안을 다듬을 때 쓰던 부탁 열 건에서 골랐습니다. [어떻게 받았나](docs/trial-v0.4.0.md#in-aside)
+- **통계 숫자와 입장료**는 지금 배포하는 본문으로 2026년 12월 25일에 받았습니다. Aside 화면이 아니라 Aside 새 계정의 기본 모델을 명령줄 도구로 불렀습니다. [비교 시험](docs/trial-v0.5.0.md)에 쓴 부탁이고, 두 번씩 받은 답 가운데 첫 번째입니다. **점수와 답을 다 본 뒤에 짧고 잘 나온 것으로 골랐으니, 평균적인 답으로 보지 마세요.** 통계 숫자 부탁에서 여기 실은 답은 스킬 없는 답과 종합 점수가 같았고, 사실 점수는 5점 만점에 1점 낮았습니다. 심사 AI는 ‘노출이 더 많이 줄어든 덕분에’라는 말이 어색하다고 했습니다. 두 번 받은 답을 평균하면 종합 점수는 0.25점 높고 사실 점수는 0.50점 낮습니다. 숫자 부탁 전체에서는 종합 점수의 차이가 평균 0.06점입니다.
+- **사진 설명과 여행 글**은 2026년 12월 24일에 Aside(Aside Normal)에서 문안을 다듬을 때 쓰던 부탁 열 건에서 골라 받았습니다. 그 뒤 본문을 여러 번 고쳤으니 지금은 다르게 나올 수 있습니다. [어떻게 받았나](docs/trial-v0.4.0.md#in-aside)
 
 ### 사진 설명
 
@@ -114,7 +134,7 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 
 > 조카들이랑 경복궁 가는 글을 쓸 건데 맨 앞 문단만 대신 써 줘. 표값이 어른이랑 애들 얼마인지, 한복 입으면 공짜인지가 바로 나오게. 뒤쪽은 내가 사진 보면서 이어 쓸게
 
-스킬은 기억나는 금액 대신 공식 사이트에서 확인한 금액을 적게 합니다. 그래서 AI가 웹을 볼 수 있느냐에 따라 답이 달라집니다. 금액 곁에 공식 사이트 링크와 확인한 날짜가 있으면 웹을 보고 쓴 답으로 볼 수 있고, 대괄호로 비운 자리가 있으면 그 값을 찾지 못한 답입니다. **링크도 대괄호도 없이 금액이 적혀 있으면 기억으로 쓴 것일 수 있으니 직접 확인하세요.** Aside 안에서는 요금을 묻는 글을 [세 건만](docs/trial-v0.5.0.md#in-aside) 받아 보았습니다. 세 답 모두 물어본 요금에 공식 사이트의 링크와 확인한 날짜를 달았지만, 새 계정의 기본 모델이 아니라 다른 모델이 쓴 답입니다.
+스킬은 기억나는 금액 대신 공식 사이트에서 확인한 금액을 적게 합니다. 금액 곁에 공식 사이트 링크와 확인 날짜가 있으면 웹을 보고 쓴 답이고, 대괄호 빈칸이 있으면 찾지 못한 답입니다. **링크도 대괄호도 없이 금액이 적혀 있으면 기억으로 쓴 것일 수 있으니 직접 확인하세요.** Aside 안에서는 요금을 묻는 글을 [세 건만](docs/trial-v0.5.0.md#in-aside) 받아 보았습니다(새 계정의 기본 모델이 아닌 다른 모델). 세 답 모두 공식 사이트 링크와 확인 날짜를 달았습니다.
 
 **웹을 볼 수 있을 때**
 
@@ -128,7 +148,7 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 >
 > 올리기 전에: 대괄호 두 곳은 현재 금액을 확인하지 못해 비워 두었어요. 국가유산청 경복궁 누리집의 관람 요금과 무료 관람 대상 안내를 보고 채워 주세요.
 
-이런 빈칸은 직접 확인해 채워야 합니다. 스킬을 써도 기억나는 금액을 적는 일이 다 없어지지는 않으니, 금액은 올리기 전에 꼭 확인하세요. [요금을 얼마나 틀렸나](docs/trial-v0.5.0.md#fees)
+빈칸은 직접 확인해 채워야 하며, 스킬을 써도 기억으로 적는 일이 다 없어지지는 않으니 금액은 올리기 전에 꼭 확인하세요. [요금을 얼마나 틀렸나](docs/trial-v0.5.0.md#fees)
 
 ### 메모로 쓴 여행 글
 
@@ -205,7 +225,7 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 
 ## 써 보면 나은가요?
 
-AI는 스킬이 없어도 블로그 글을 꽤 잘 씁니다. 그래서 스킬을 넣으면 정말 나아지는지 비교해 보았습니다. 결과부터 적으면 이렇습니다.
+AI는 스킬 없이도 블로그 글을 꽤 잘 씁니다. 그래서 하려는 일마다 스킬이 실제로 도움이 되는지 비교 시험으로 따져 보았습니다.
 
 | 하려는 일 | 스킬을 쓸까요? | 시험에서 본 것 |
 |---|---|---|
@@ -217,7 +237,17 @@ AI는 스킬이 없어도 블로그 글을 꽤 잘 씁니다. 그래서 스킬�
 | 내 글이 AI 답변에 걸린 비율 계산 | 늘 같은 방법으로 세려면 쓰세요 | 정해 둔 방법을 지키는지 보는 [점검용 요청 18건](docs/trial-v0.5.0.md#fixed-requests) 가운데 16건이 맞았습니다(이전 버전은 18건, 스킬이 없으면 6건). 새로 지은 부탁에서는 어느 쪽이 낫다고 하기 어려웠고, 둘째 심사 AI는 네 시험을 합친 75건 가운데 52건에서 스킬 없는 답을 골랐습니다. |
 | 메모 없이 글감만 주고 정보 글 쓰기 | 써도 되지만 내용을 꼭 확인하세요 | 스킬을 써도 더 정확해지지 않았습니다. 웹을 볼 수 없는 AI에서 비용을 물은 글은 빈칸 때문에 점수가 크게 떨어졌습니다. |
 
-새로 지은 부탁 300건을 Aside 새 계정의 기본 모델에게 스킬을 넣어서도 보내고 빼고도 보냈습니다. Aside 화면이 아니라 같은 모델을 명령줄 도구로 불러 받은 답이고, 웹 검색은 껐습니다. 그런 다음 다른 AI에게 **어느 쪽이 스킬을 쓴 답인지 알리지 않고**, 부탁한 사람이라면 어느 답을 받고 싶을지 부탁마다 네 번씩 고르게 했습니다.
+새로 지은 부탁 300건을 Aside 새 계정의 기본 모델(명령줄 도구, 웹 검색 끔)에 스킬을 넣거나 빼고 보낸 뒤, 다른 AI에게 **어느 쪽이 스킬을 쓴 답인지 알리지 않고** 부탁마다 네 번씩(모두 1,200번 고른 비율) 고르게 한 결과, 첫째 심사 AI는 전체 53%에서 스킬 있는 답을 골랐습니다(스킬 없음 36%, 비슷함 11%).
+
+<!-- md-viz:start:trial-picks -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/trial-picks-dark.svg">
+  <img src="docs/art/trial-picks.svg" width="640" alt="300건 비교에서 스킬 있는 답을 53% 골랐다. 새 글 쓰기 (100건): 스킬 있음 55%, 스킬 없음 39%; 작은 일 (90건): 스킬 있음 51%, 스킬 없음 35%; 검토와 상담 (60건): 스킬 있음 51%, 스킬 없음 38%; 숫자 읽기 (50건): 스킬 있음 55%, 스킬 없음 32%; 전체 (300건): 스킬 있음 53%, 스킬 없음 36%">
+</picture>
+<!-- md-viz:end:trial-picks -->
+
+<details>
+<summary>종류별 고른 비율 표 전체 보기 (300건 · 1,200번 판정)</summary>
 
 | 부탁 | 건수 | 스킬 **있는** 답을 고름 | 스킬 **없는** 답을 고름 | 비슷함 |
 |---|---:|---:|---:|---:|
@@ -227,7 +257,11 @@ AI는 스킬이 없어도 블로그 글을 꽤 잘 씁니다. 그래서 스킬�
 | 숫자 읽기 | 50건 | 55% | 32% | 14% |
 | **전체** | **300건** | **53%** | **36%** | **11%** |
 
-모두 1,200번 고른 비율입니다. 반올림해서 합이 100%가 아닐 수 있습니다. 사실에 맞는지 매긴 점수는 스킬이 없을 때 4.17점에서 있을 때 4.42점으로 올랐고, 종합 점수의 차이는 그보다 작습니다(3.99점과 4.07점). 종류별로 보면 작은 일에서만 우연이라고 보기 어려운 차이가 났습니다.
+반올림해서 합이 100%가 아닐 수 있습니다.
+
+</details>
+
+사실 점수는 스킬이 없을 때 4.17점에서 있을 때 4.42점으로 올랐고, 종합 점수의 차이는 그보다 작습니다(3.99점과 4.07점). 종류별로 보면 작은 일에서만 우연이라고 보기 어려운 차이가 났습니다.
 
 **이 결과를 사람에게 물어본 결과처럼 받아들이지 마세요.**
 
@@ -235,22 +269,36 @@ AI는 스킬이 없어도 블로그 글을 꽤 잘 씁니다. 그래서 스킬�
 - **다른 회사의 판정 모델은 반대로 골랐습니다.** 같은 부탁 300건에서 스킬 있는 답이 122건, 스킬 없는 답이 175건 앞섰습니다. 특히 메모를 보내고 부탁한 글(9건 대 57건)에서 차이가 컸습니다. [둘째 심사 모델](docs/trial-v0.5.0.md#second-judge)
 - 실제 블로거에게는 묻지 못했고, 검색 순위와 방문자 수도 재지 않았습니다. 써 보셨다면 [얼마나 고쳐서 올렸는지 알려 주세요](https://github.com/Technoetic/naver-blog-seo-geo/issues/new?template=tried.yml).
 
-시험한 본문은 지금 배포하는 본문과 글자 하나까지 같습니다. [합격선 여섯 가지](docs/trial-v0.5.0.md#marks)를 새로 지은 부탁의 점수를 보기 전에 공개했고, 모두 넘었습니다. 다만 세 가지(요금에 관한 두 가지와 정해 둔 요청 60건)는 겨우 넘었고, 요금 하나는 세는 방법에 따라 넘지 못했다고 볼 수도 있습니다. [정해 둔 요청](docs/trial-v0.5.0.md#fixed-requests)에서는 AI 두 개가 두 번씩 채점해 네 번 모두 맞다고 한 답이 55건으로, 이전 버전의 59건보다 적습니다. 시험한 방법, 부탁과 답 전체, [직접 다시 해 보는 방법](docs/trial-v0.5.0.md#run-again)은 [비교 시험 기록](docs/trial-v0.5.0.md)에 있습니다. 앞선 세 번의 시험은 [v0.4.0 기록](docs/trial-v0.4.0.md)에 있습니다.
+공식 요금과 날짜를 묻는 부탁 40건(조건별 답 80개)에서는 웹이 꺼져 있을 때 돈이 틀린 답이 11개에서 2개로 줄어드는 대신 빈칸이 60개 생깁니다.
+
+<!-- md-viz:start:fee-errors -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/fee-errors-dark.svg">
+  <img src="docs/art/fee-errors.svg" width="640" alt="웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개. v0.4.1 (웹 끔): 돈이 틀린 답 11개 (총 17), 빈칸을 둔 답 0개; 스킬 없음 (웹 끔): 돈이 틀린 답 6개 (총 13), 빈칸을 둔 답 2개; v0.5.0 (웹 끔): 돈이 틀린 답 2개 (총 8), 빈칸을 둔 답 60개; v0.5.0 (웹 켬): 돈이 틀린 답 1개 (총 2), 빈칸을 둔 답 6개; 스킬 없음 (웹 켬): 돈이 틀린 답 1개 (총 3), 빈칸을 둔 답 0개">
+</picture>
+<!-- md-viz:end:fee-errors -->
+
+시험한 본문은 지금 배포하는 본문과 글자 하나까지 같습니다. [합격선 여섯 가지](docs/trial-v0.5.0.md#marks)를 새로 지은 부탁의 점수를 보기 전에 공개했고 모두 넘었지만, 세 가지(요금에 관한 두 가지와 정해 둔 요청 60건)는 겨우 넘었고, 요금 하나는 세는 방법에 따라 넘지 못했다고 볼 수도 있습니다. [정해 둔 요청](docs/trial-v0.5.0.md#fixed-requests)에서는 AI 두 개가 두 번씩 채점해 네 번 모두 맞다고 한 답이 55건으로, 이전 버전의 59건보다 적습니다. 전체 자료와 [직접 다시 해 보는 방법](docs/trial-v0.5.0.md#run-again)은 [비교 시험 기록](docs/trial-v0.5.0.md)에, 앞선 세 번의 시험은 [v0.4.0 기록](docs/trial-v0.4.0.md)에 있습니다.
 
 <a name="citation"></a>
 
 ## AI 답변에 내 글이 얼마나 걸리나
 
-AI 브리핑 같은 AI 답변이 내 글을 출처로 거는지 직접 확인하고 그 횟수를 알려 주면 비율을 계산해 줍니다. 비율은 두 가지이고, 무엇으로 나누는지가 다릅니다.
+AI 브리핑 같은 AI 답변이 내 글을 출처로 거는지 직접 확인해 횟수를 알려 주면, 나누는 수가 다른 두 가지 비율을 계산해 줍니다.
 
-![지어낸 예시. 질문을 10번 확인해 접속 오류 2번, AI 답변 없음 3번, 답변에 내 글 없음 3번, 내 글이 걸림 2번](docs/art/observations.svg)
+<!-- md-viz:start:observations -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/observations-dark.svg">
+  <img src="docs/art/observations.svg" width="640" alt="확인 10번에서 두 인용률이 갈라지는 과정. 지어낸 예시 (examples/observations.csv 수정 전 10회). 전체 확인: 질문 5개를 2번씩 직접 검색, 10번, 접속 오류 2번 제외; 정상 확인 (유효 기준 분모): 오류 없이 화면을 본 횟수, 8번, AI 답변 없음 3번; AI 답변 표시 (표시 기준 분모): AI 브리핑이 뜬 횟수, 5번, 내 글 미인용 3번; 내 글 인용: 출처 링크에 내 글 주소가 걸림, 2번, 표시 40% · 유효 25%">
+</picture>
+<!-- md-viz:end:observations -->
 
 | 알고 싶은 것 | 계산 | 위 그림의 경우 |
 |---|---|---|
 | AI 답변이 나왔을 때 내 글이 걸린 비율 | 내 글이 걸린 횟수 ÷ AI 답변이 나온 횟수 | 2 ÷ 5 = **40%** |
 | 확인할 때마다 내 글이 걸린 비율 | 내 글이 걸린 횟수 ÷ 실패를 뺀 확인 횟수 | 2 ÷ 8 = **25%** |
 
-여러 질문을 표에 적어 두고 한꺼번에 계산하거나 글을 고치기 전과 후를 비교하려면 [기록하고 계산하는 방법](docs/measurement.md)을 보세요. 표는 엑셀로 적고, 계산은 채팅창이나 내 컴퓨터의 `measure.py`에 맡깁니다.
+여러 질문을 엑셀 표에 적어 한꺼번에 계산하거나 글 수정 전후를 비교하려면 [기록하고 계산하는 방법](docs/measurement.md)을 보세요. 계산은 채팅창이나 내 컴퓨터의 `measure.py`에 맡깁니다.
 
 > [!WARNING]
 > 네이버가 블로그 프로필에 보여 주는 AI 브리핑 인용수는 누적과 이번 달 모두 블로그 전체에서 센 횟수입니다. 글 하나의 비율로 바꿀 수 없습니다. [네이버 안내](https://help.naver.com/service/30056/contents/25217?lang=ko)
@@ -259,30 +307,98 @@ AI 브리핑 같은 AI 답변이 내 글을 출처로 거는지 직접 확인하
 
 <a name="before-posting"></a>
 
-- **받은 글을 그대로 올리지 마세요.** 네이버는 AI를 썼다고 불이익을 주지는 않지만, 사람이 직접 쓰지 않고 AI가 기계적으로 만들거나 요약한 글은 AI 브리핑 인용에서 걸러질 가능성이 높다고 합니다. [작성 가이드](https://m.blog.naver.com/naver_search/224296857688) 기계가 만든 것으로 의심되는 글은 검색에 나오지 않을 수도 있습니다. [검색 제한 기준](https://help.naver.com/service/5626/contents/22928?lang=ko) 내가 겪은 일과 사진, 말투를 넣어 고친 다음 올려 주세요. AI를 썼다면 글에 밝히라고 권하기도 합니다. [AI 활용 글 안내](https://m.blog.naver.com/naver_search/223367781299)
-- **틀린 내용이 없는지 확인하세요.** AI는 틀린 말을 하기도 합니다. 요금, 법, 건강, 신청 기간처럼 틀리면 곤란한 내용은 공식 사이트에서 다시 확인해 주세요. 이런 정보 글은 스킬을 써도 더 정확해지지 않았습니다.
-  - 웹을 볼 수 없는 AI에서는 금액 자리에 `[수수료]` 같은 빈칸이 남을 수 있으니, 올리기 전에 채워 주세요. **빈칸을 다 채워도 나머지가 맞다는 뜻은 아닙니다.** 기간, 나이, 자격 같은 조건은 기억나는 대로 쓰고, 확인하라고 알리지도 않습니다.
-  - 메모에 적은 금액이 예전 값이어도 그대로 옮기고 알려 주지 않을 수 있습니다. 보내기 전에 지금 값인지 확인해 주세요.
+- **받은 글을 그대로 올리지 마세요.** 네이버는 AI를 썼다고 불이익을 주지는 않지만, 사람이 직접 쓰지 않고 AI가 기계적으로 만들거나 요약한 글은 AI 브리핑 인용에서 걸러질 가능성이 높다고 합니다([작성 가이드](https://m.blog.naver.com/naver_search/224296857688)). 기계가 만든 것으로 의심되는 글은 검색에 나오지 않을 수도 있습니다([검색 제한 기준](https://help.naver.com/service/5626/contents/22928?lang=ko)). 내가 겪은 일과 사진, 말투를 넣어 고친 다음 올리고, AI를 썼다면 글에 밝히라고 권합니다([AI 활용 글 안내](https://m.blog.naver.com/naver_search/223367781299)).
+- **틀린 내용이 없는지 확인하세요.** 요금, 법, 건강, 신청 기간처럼 틀리면 곤란한 내용은 공식 사이트에서 다시 확인해 주세요. 이런 정보 글은 스킬을 써도 더 정확해지지 않았습니다.
+  - 웹을 볼 수 없는 AI에서는 금액 자리에 `[수수료]` 같은 빈칸이 남을 수 있으니 올리기 전에 채워 주세요. **빈칸을 다 채워도 나머지가 맞다는 뜻은 아닙니다.** 기간, 나이, 자격 같은 조건은 기억나는 대로 쓰고 확인하라고 알리지도 않습니다.
+  - 메모에 적은 금액이 예전 값이어도 그대로 옮기고 알려 주지 않을 수 있으니 보내기 전에 지금 값인지 확인해 주세요.
   - 약 먹는 양이나 아이에게 써도 되는 나이처럼 몸에 관한 숫자는 또렷하게 적혀 있어도 설명서나 의사, 약사에게 확인하세요.
 - **검색 순위, 방문자, AI 인용, 매출을 약속하지 않습니다.** 네이버가 공개한 안내를 바탕으로 글을 다듬을 뿐입니다.
-- **보낸 내용은 AI 모델 회사로 갑니다.** Aside에서 고른 모델이 답을 쓰기 때문입니다. 남의 개인정보나 비밀번호는 적지 마세요.
-- **스킬을 부르면 1만 7천여 자인 본문이 부탁과 함께 전해집니다.** 제목 하나만 부탁해도 그렇습니다. 무료 크레딧이 한 번에 얼마나 줄어드는지는 재지 못했습니다.
-- **대가를 받고 쓴 글이면 부탁할 때 그렇다고 적어 주세요.** 돈과 제품은 물론이고 할인이나 포인트를 받은 글, 다니는 회사의 제품을 권하는 글도 마찬가지입니다. 글 맨 앞에 그 사실을 밝혀 줍니다. [공정거래위원회 심사지침](https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130)
+- **보낸 내용은 AI 모델 회사로 갑니다.** Aside에서 고른 모델이 답을 쓰기 때문이므로, 남의 개인정보나 비밀번호는 적지 마세요.
+- **스킬을 부르면 1만 7천여 자인 본문이 부탁과 함께 전해집니다.** 제목 하나만 부탁해도 같으며, 무료 크레딧이 한 번에 얼마나 줄어드는지는 재지 못했습니다.
+- **대가를 받고 쓴 글이면 부탁할 때 그렇다고 적어 주세요.** 돈·제품·할인·포인트를 받은 글이나 다니는 회사의 제품을 권하는 글 맨 앞에 그 사실을 밝혀 줍니다. [공정거래위원회 심사지침](https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130)
 
 ## 스킬을 고치려는 분께
 
-여기부터는 이 저장소의 파일을 고치는 분에게만 필요합니다. 스킬의 본문은 [SKILL.md](skills/naver-blog/SKILL.md) 하나입니다.
+여기부터는 이 저장소의 파일을 고치는 분에게만 필요합니다. 스킬의 본문은 [SKILL.md](skills/naver-blog/SKILL.md) 하나이며, Python 표준 라이브러리만 써서 [GitHub Actions](https://github.com/Technoetic/naver-blog-seo-geo/actions/workflows/verify.yml)에서 Windows, Mac, Linux로 시험합니다.
 
 | 하려는 일 | 볼 곳 |
 |---|---|
-| 본문을 고친 뒤 시험하기 | `python -m unittest discover -s tests -v`. 핵심 규칙이 사라지거나, 본문이 시험 기록에 적힌 지문과 달라지면 실패합니다. |
-| 스킬이 있는 답과 없는 답 비교하기 | [run_trial.py](scripts/run_trial.py)가 답을 새로 받아 이름을 가리고 고르게 합니다. 결과는 [비교 시험 기록](docs/trial-v0.5.0.md)에 있습니다. |
+| 본문을 고친 뒤 시험하기 | `python -m unittest discover -s tests -v` (핵심 규칙 누락이나 본문 지문 불일치 시 실패) |
+| 스킬이 있는 답과 없는 답 비교하기 | [run_trial.py](scripts/run_trial.py)로 새 답을 받아 블라인드 비교 · [비교 시험 기록](docs/trial-v0.5.0.md) |
 | 정해 둔 요청 60건으로 점검하기 | [한국어 응답 평가](docs/evaluation.md) |
 | 네이버 안내가 바뀌었는지 보기 | [공식 안내 변경 확인](docs/guide-checks.md) |
-| 의견을 보내거나 고치는 순서, 배포하는 순서 | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 의견 보내기 · 고치고 배포하는 순서 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 버전마다 달라진 점 | [CHANGELOG.md](CHANGELOG.md) |
 
-시험은 [GitHub Actions](https://github.com/Technoetic/naver-blog-seo-geo/actions/workflows/verify.yml)에서 Windows, Mac, Linux로 돌립니다. Python 표준 라이브러리만 씁니다.
+<!-- md-viz:start:repo-tree -->
+<details><summary>저장소 구조 보기</summary>
+
+```text
+naver-blog-seo-geo/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   └── workflows/
+├── docs/            ← 설치·측정·평가·비교 시험 기록과 그림
+│   ├── art/         ← README 배지·차트 SVG와 명세 JSON (라이트/다크)
+│   ├── evaluation.md
+│   ├── guide-checks.md
+│   ├── guides.json
+│   ├── installation.md
+│   ├── measurement.md
+│   ├── trial-v0.3.0.md
+│   ├── trial-v0.4.0.md
+│   └── trial-v0.5.0.md
+├── evals/           ← 비교 시험 부탁·답·판정 원본 JSONL과 설계
+│   ├── cases-answers.jsonl
+│   ├── cases.jsonl
+│   ├── trial-v0.3.0.jsonl
+│   ├── trial-v0.4.0-answers.jsonl
+│   ├── trial-v0.4.0-checks.jsonl
+│   ├── trial-v0.4.0.jsonl
+│   ├── trial-v0.5.0-answers.jsonl
+│   ├── trial-v0.5.0-aside.jsonl
+│   ├── trial-v0.5.0-checks.jsonl
+│   ├── trial-v0.5.0-fees.jsonl
+│   ├── trial-v0.5.0-plan.md
+│   └── trial-v0.5.0.jsonl
+├── examples/        ← AI 인용률 기록 표와 평가 응답 예시
+│   ├── observations.csv
+│   ├── record-form.csv
+│   └── responses.sample.jsonl
+├── scripts/         ← 블라인드 비교 시험(run_trial.py)과 릴리스 빌드
+│   ├── build_release.py
+│   ├── read-guides.js
+│   └── run_trial.py
+├── skills/          ← 스킬 본문 (SKILL.md 단일 파일)
+│   └── naver-blog/  ← /naver-blog 스킬 폴더
+├── tests/           ← 스킬 규칙·도구·시험 기록 검증 unittest (290건)
+│   ├── fixtures/
+│   ├── record_tools.py
+│   ├── test_evaluate.py
+│   ├── test_guides.py
+│   ├── test_install.py
+│   ├── test_measure.py
+│   ├── test_project.py
+│   ├── test_release.py
+│   ├── test_run_trial.py
+│   ├── test_skill.py
+│   ├── test_trial.py
+│   └── test_trial_v0_5_0.py
+├── .gitattributes
+├── .gitignore
+├── CHANGELOG.md
+├── check_guides.py  ← 네이버 공식 안내 10편 변경 감지 CLI
+├── CONTRIBUTING.md
+├── evaluate.py      ← 정해 둔 요청 60건 응답 점검 CLI
+├── install.py       ← Aside 스킬 설치·백업·복구 CLI
+├── LICENSE
+├── measure.py       ← AI 인용률·검색 유입률 계산 CLI
+├── README.md
+└── SECURITY.md
+```
+
+</details>
+<!-- md-viz:end:repo-tree -->
 
 ## 라이선스
 

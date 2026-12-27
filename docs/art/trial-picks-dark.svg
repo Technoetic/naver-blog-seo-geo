@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="407" viewBox="0 0 640 407" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>300건 비교에서 스킬 있는 답을 53% 골랐다</title>
+<desc>300건 비교에서 스킬 있는 답을 53% 골랐다. 새 글 쓰기 (100건): 스킬 있음 55%, 스킬 없음 39%; 작은 일 (90건): 스킬 있음 51%, 스킬 없음 35%; 검토와 상담 (60건): 스킬 있음 51%, 스킬 없음 38%; 숫자 읽기 (50건): 스킬 있음 55%, 스킬 없음 32%; 전체 (300건): 스킬 있음 53%, 스킬 없음 36%</desc>
+<rect x="0.75" y="0.75" width="638.5" height="405.5" rx="12" fill="#0d1117"/>
+<rect x="20" y="19" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="41" y="33" font-size="18" fill="#9198a1">스킬 있음</text>
+<rect x="144.12" y="19" width="14" height="14" fill="#767e89" rx="3"/>
+<text x="165.12" y="33" font-size="18" fill="#9198a1">스킬 없음</text>
+<text x="193.47" y="82" font-size="20" fill="#f0f6fc" text-anchor="end">새 글 쓰기 (100건)</text>
+<rect x="207.47" y="52" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="405.41" d="M207.47 52H401.41Q405.41 52 405.41 56V68Q405.41 72 401.41 72H207.47Z" fill="#4493f8"/>
+<text x="575.36" y="69" font-size="20" fill="#f0f6fc" font-weight="600">55%</text>
+<rect x="207.47" y="78" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="347.83" d="M207.47 78H343.83Q347.83 78 347.83 82V94Q347.83 98 343.83 98H207.47Z" fill="#767e89"/>
+<text x="575.36" y="95" font-size="20" fill="#f0f6fc" font-weight="600">39%</text>
+<text x="193.47" y="145" font-size="20" fill="#f0f6fc" text-anchor="end">작은 일 (90건)</text>
+<rect x="207.47" y="115" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="391.01" d="M207.47 115H387.01Q391.01 115 391.01 119V131Q391.01 135 387.01 135H207.47Z" fill="#4493f8"/>
+<text x="575.36" y="132" font-size="20" fill="#f0f6fc" font-weight="600">51%</text>
+<rect x="207.47" y="141" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="333.43" d="M207.47 141H329.43Q333.43 141 333.43 145V157Q333.43 161 329.43 161H207.47Z" fill="#767e89"/>
+<text x="575.36" y="158" font-size="20" fill="#f0f6fc" font-weight="600">35%</text>
+<text x="193.47" y="208" font-size="20" fill="#f0f6fc" text-anchor="end">검토와 상담 (60건)</text>
+<rect x="207.47" y="178" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="391.01" d="M207.47 178H387.01Q391.01 178 391.01 182V194Q391.01 198 387.01 198H207.47Z" fill="#4493f8"/>
+<text x="575.36" y="195" font-size="20" fill="#f0f6fc" font-weight="600">51%</text>
+<rect x="207.47" y="204" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="344.23" d="M207.47 204H340.23Q344.23 204 344.23 208V220Q344.23 224 340.23 224H207.47Z" fill="#767e89"/>
+<text x="575.36" y="221" font-size="20" fill="#f0f6fc" font-weight="600">38%</text>
+<text x="193.47" y="271" font-size="20" fill="#f0f6fc" text-anchor="end">숫자 읽기 (50건)</text>
+<rect x="207.47" y="241" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="405.41" d="M207.47 241H401.41Q405.41 241 405.41 245V257Q405.41 261 401.41 261H207.47Z" fill="#4493f8"/>
+<text x="575.36" y="258" font-size="20" fill="#f0f6fc" font-weight="600">55%</text>
+<rect x="207.47" y="267" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="322.64" d="M207.47 267H318.64Q322.64 267 322.64 271V283Q322.64 287 318.64 287H207.47Z" fill="#767e89"/>
+<text x="575.36" y="284" font-size="20" fill="#f0f6fc" font-weight="600">32%</text>
+<text x="193.47" y="334" font-size="20" fill="#f0f6fc" text-anchor="end">전체 (300건)</text>
+<rect x="207.47" y="304" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="398.21" d="M207.47 304H394.21Q398.21 304 398.21 308V320Q398.21 324 394.21 324H207.47Z" fill="#4493f8"/>
+<text x="575.36" y="321" font-size="20" fill="#f0f6fc" font-weight="600">53%</text>
+<rect x="207.47" y="330" width="359.89" height="20" fill="#262c36" rx="4"/>
+<path data-from="207.47" data-to="337.03" d="M207.47 330H333.03Q337.03 330 337.03 334V346Q337.03 350 333.03 350H207.47Z" fill="#767e89"/>
+<text x="575.36" y="347" font-size="20" fill="#f0f6fc" font-weight="600">36%</text>
+<line x1="207.47" y1="48" x2="207.47" y2="358" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="386.64" font-size="18" fill="#9198a1">Claude Opus 5.6 1,200번 선택 · 둘째 AI(Jev)는 122대 175로 반대</text>
+</svg>

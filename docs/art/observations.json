@@ -1,0 +1,11 @@
+{
+  "title": "확인 10번에서 두 인용률이 갈라지는 과정",
+  "subtitle": "지어낸 예시 (examples/observations.csv 수정 전 10회)",
+  "note": "표시 기준 2÷5 = 40% · 유효 기준 2÷8 = 25% (measure.py)",
+  "steps": [
+    {"label": "전체 확인", "note": "질문 5개를 2번씩 직접 검색", "value": "10번", "detail": "접속 오류 2번 제외"},
+    {"label": "정상 확인 (유효 기준 분모)", "note": "오류 없이 화면을 본 횟수", "value": "8번", "detail": "AI 답변 없음 3번"},
+    {"label": "AI 답변 표시 (표시 기준 분모)", "note": "AI 브리핑이 뜬 횟수", "value": "5번", "detail": "내 글 미인용 3번"},
+    {"label": "내 글 인용", "note": "출처 링크에 내 글 주소가 걸림", "value": "2번", "detail": "표시 40% · 유효 25%", "highlight": true}
+  ]
+}
