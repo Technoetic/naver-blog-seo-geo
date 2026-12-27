@@ -1,5 +1,6 @@
 {
   "title": "300건 비교에서 스킬 있는 답을 53% 골랐다",
+  "show_title": false,
   "note": "Claude Opus 5.6 1,200번 선택 · 둘째 AI(Jev)는 122대 175로 반대",
   "unit": "%",
   "max": 100,

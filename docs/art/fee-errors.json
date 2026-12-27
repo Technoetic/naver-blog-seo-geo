@@ -1,14 +1,15 @@
 {
   "title": "웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개",
+  "show_title": false,
   "note": "요금·날짜 40건(답 80개씩, 적을수록 좋음) · 괄호는 조건 포함 틀린 답",
   "unit": "개",
   "max": 80,
   "series": ["돈이 틀린 답", "빈칸을 둔 답"],
   "items": [
-    {"label": "v0.4.1 (웹 끔)", "values": [11, 0], "text": ["11 (총17)", null]},
-    {"label": "스킬 없음 (웹 끔)", "values": [6, 2], "text": ["6 (총13)", null]},
-    {"label": "v0.5.0 (웹 끔)", "values": [2, 60], "text": ["2 (총8)", null]},
-    {"label": "v0.5.0 (웹 켬)", "values": [1, 6], "text": ["1 (총2)", null]},
-    {"label": "스킬 없음 (웹 켬)", "values": [1, 0], "text": ["1 (총3)", null]}
+    {"label": "v0.4.1 (웹 끔)", "values": [11, 0], "text": ["11개 (총 17)", null]},
+    {"label": "스킬 없음 (웹 끔)", "values": [6, 2], "text": ["6개 (총 13)", null]},
+    {"label": "v0.5.0 (웹 끔)", "values": [2, 60], "text": ["2개 (총 8)", null]},
+    {"label": "v0.5.0 (웹 켬)", "values": [1, 6], "text": ["1개 (총 2)", null]},
+    {"label": "스킬 없음 (웹 켬)", "values": [1, 0], "text": ["1개 (총 3)", null]}
   ]
 }

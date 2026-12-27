@@ -54,8 +54,8 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 | 쓰는 AI | 방법 |
 |---|---|
 | 채팅창이 있는 AI | [SKILL.md](skills/naver-blog/SKILL.md)에서 복사 단추(Copy raw file)를 눌러 새 대화에 붙여 넣고, 아래에 부탁을 적어 함께 보냅니다(새 대화마다 다시 붙여 넣기). |
-| Claude Code | [naver-blog-skill.zip](https://github.com/Technoetic/naver-blog-seo-geo/releases/latest/download/naver-blog-skill.zip)의 `naver-blog` 폴더를 `.claude/skills`에 넣고 `/naver-blog`로 부릅니다. |
-| Codex | 같은 폴더를 `.agents/skills`에 넣고 `$naver-blog`로 부릅니다. |
+| Claude Code | [naver-blog-skill.zip](https://github.com/Technoetic/naver-blog-seo-geo/releases/latest/download/naver-blog-skill.zip)의 `naver-blog` 폴더를 작업 폴더의 `.claude/skills` 안에 넣고 `/naver-blog`로 부릅니다. |
+| Codex | 같은 폴더를 작업 폴더의 `.agents/skills` 안에 넣고 `$naver-blog`로 부릅니다. |
 
 아래의 [비교 시험](#results)도 첫째 방법처럼 본문을 부탁 앞에 붙여 보냈습니다. Claude Code와 Codex는 2026년 12월 25일 Windows에서 불러 답을 확인했고, ChatGPT나 Gemini 채팅 화면에서는 시험하지 못했습니다.
 
@@ -77,17 +77,16 @@ Python은 없어도 됩니다. **이전 버전을 쓰고 있다면 [업데이트
 
 **보고 있는 글을 바로 다룰 때:** 그 페이지에서 <kbd>Ctrl</kbd>+<kbd>E</kbd>(Mac은 <kbd>Cmd</kbd>+<kbd>E</kbd>)로 채팅창을 열고 입력창에 페이지 이름이 붙어 있는지 확인하세요. 비공개 초안처럼 AI가 읽지 못하는 글은 내용을 복사해 붙여 넣으면 됩니다.
 
-[SKILL.md](skills/naver-blog/SKILL.md)는 공통 규칙을 먼저 적용한 뒤, 부탁에 맞는 묶음 하나만 골라 규칙이 서로 섞이지 않게 합니다.
+[SKILL.md](skills/naver-blog/SKILL.md)는 공통 규칙을 먼저 적용한 뒤 부탁에 맞는 묶음 하나만 고르며, 네이버 공식 안내는 검토·상담이나 숫자 질문에서 기준·근거가 필요할 때만 참고합니다(글이나 작은 일의 결과에는 붙이지 않습니다).
 
 ```mermaid
-flowchart TD
-    U["사용자 부탁 (/naver-blog)"] --> C["어떤 부탁이든<br>받은 사실만 · 바뀌는 돈과 날짜 확인 · 채팅에만 출력"]
-    C --> W["새 글을 쓸 때<br>겪은 일 · 알리는 글 · 정보 글"]
-    C --> S["작은 일<br>고치기 · 제목 · 태그 · 줄이기"]
-    C --> R["검토와 상담<br>문제 지적 · 검색 누락 · 예전 글"]
-    C --> N["숫자를 물을 때<br>검색 유입률 · AI 인용률 · 트렌드"]
-    W -. 필요 시 .-> F["네이버가 밝힌 것<br>공식 안내 10편 (2026-12-24 확인)"]
-    R -. 필요 시 .-> F
+flowchart LR
+    U["부탁<br>/naver-blog"] --> C["어떤 부탁이든<br>받은 사실만<br>요금·날짜 확인<br>채팅에만 출력"]
+    C --> W["새 글을 쓸 때<br>겪은 일 · 알리는 글<br>정보 글"]
+    C --> S["작은 일<br>고치기 · 제목 · 태그<br>줄이기"]
+    C --> R["검토와 상담<br>문제 지적 · 검색 누락<br>예전 글"]
+    C --> N["숫자를 물을 때<br>검색 유입률 · AI 인용률<br>트렌드"]
+    R -. 필요 시 .-> F["네이버가 밝힌 것<br>공식 안내 10편<br>(2026-12-24 확인)"]
     N -. 필요 시 .-> F
 ```
 
@@ -238,7 +237,7 @@ AI는 스킬 없이도 블로그 글을 꽤 잘 씁니다. 그래서 하려는 �
 | 내 글이 AI 답변에 걸린 비율 계산 | 늘 같은 방법으로 세려면 쓰세요 | 정해 둔 방법을 지키는지 보는 [점검용 요청 18건](docs/trial-v0.5.0.md#fixed-requests) 가운데 16건이 맞았습니다(이전 버전은 18건, 스킬이 없으면 6건). 새로 지은 부탁에서는 어느 쪽이 낫다고 하기 어려웠고, 둘째 심사 AI는 네 시험을 합친 75건 가운데 52건에서 스킬 없는 답을 골랐습니다. |
 | 메모 없이 글감만 주고 정보 글 쓰기 | 써도 되지만 내용을 꼭 확인하세요 | 스킬을 써도 더 정확해지지 않았습니다. 웹을 볼 수 없는 AI에서 비용을 물은 글은 빈칸 때문에 점수가 크게 떨어졌습니다. |
 
-새로 지은 부탁 300건을 Aside 새 계정의 기본 모델(명령줄 도구, 웹 검색 끔)에 스킬을 넣거나 빼고 보낸 뒤, 다른 AI에게 **어느 쪽이 스킬을 쓴 답인지 알리지 않고** 부탁마다 네 번씩(모두 1,200번 고른 비율) 고르게 했습니다.
+새로 지은 부탁 300건을 Aside 새 계정의 기본 모델(명령줄 도구, 웹 검색 끔)에 스킬을 넣거나 빼고 보낸 뒤, 다른 AI에게 **어느 쪽이 스킬을 쓴 답인지 알리지 않고** 부탁마다 네 번씩(모두 1,200번 고른 비율) 고르게 한 결과, 첫째 심사 AI는 전체 53%에서 스킬 있는 답을 골랐습니다(스킬 없음 36%, 비슷함 11%).
 
 <!-- md-viz:start:trial-picks -->
 <picture>
@@ -270,12 +269,12 @@ AI는 스킬 없이도 블로그 글을 꽤 잘 씁니다. 그래서 하려는 �
 - **다른 회사의 판정 모델은 반대로 골랐습니다.** 같은 부탁 300건에서 스킬 있는 답이 122건, 스킬 없는 답이 175건 앞섰습니다. 특히 메모를 보내고 부탁한 글(9건 대 57건)에서 차이가 컸습니다. [둘째 심사 모델](docs/trial-v0.5.0.md#second-judge)
 - 실제 블로거에게는 묻지 못했고, 검색 순위와 방문자 수도 재지 않았습니다. 써 보셨다면 [얼마나 고쳐서 올렸는지 알려 주세요](https://github.com/Technoetic/naver-blog-seo-geo/issues/new?template=tried.yml).
 
-공식 요금과 날짜를 묻는 부탁 40건(조건별 답 80개)에서는 기억으로 틀린 금액을 줄이는 대신 웹이 꺼져 있을 때 빈칸이 많이 생깁니다.
+공식 요금과 날짜를 묻는 부탁 40건(조건별 답 80개)에서는 웹이 꺼져 있을 때 돈이 틀린 답이 11개에서 2개로 줄어드는 대신 빈칸이 60개 생깁니다.
 
 <!-- md-viz:start:fee-errors -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/art/fee-errors-dark.svg">
-  <img src="docs/art/fee-errors.svg" width="640" alt="웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개. v0.4.1 (웹 끔): 돈이 틀린 답 11 (총17), 빈칸을 둔 답 0개; 스킬 없음 (웹 끔): 돈이 틀린 답 6 (총13), 빈칸을 둔 답 2개; v0.5.0 (웹 끔): 돈이 틀린 답 2 (총8), 빈칸을 둔 답 60개; v0.5.0 (웹 켬): 돈이 틀린 답 1 (총2), 빈칸을 둔 답 6개; 스킬 없음 (웹 켬): 돈이 틀린 답 1 (총3), 빈칸을 둔 답 0개">
+  <img src="docs/art/fee-errors.svg" width="640" alt="웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개. v0.4.1 (웹 끔): 돈이 틀린 답 11개 (총 17), 빈칸을 둔 답 0개; 스킬 없음 (웹 끔): 돈이 틀린 답 6개 (총 13), 빈칸을 둔 답 2개; v0.5.0 (웹 끔): 돈이 틀린 답 2개 (총 8), 빈칸을 둔 답 60개; v0.5.0 (웹 켬): 돈이 틀린 답 1개 (총 2), 빈칸을 둔 답 6개; 스킬 없음 (웹 켬): 돈이 틀린 답 1개 (총 3), 빈칸을 둔 답 0개">
 </picture>
 <!-- md-viz:end:fee-errors -->
 
@@ -340,7 +339,7 @@ naver-blog-seo-geo/
 │   ├── ISSUE_TEMPLATE/
 │   └── workflows/
 ├── docs/            ← 설치·측정·평가·비교 시험 기록과 그림
-│   ├── art/         ← README 배지·차트 SVG (라이트/다크)
+│   ├── art/         ← README 배지·차트 SVG와 명세 JSON (라이트/다크)
 │   ├── evaluation.md
 │   ├── guide-checks.md
 │   ├── guides.json
@@ -362,7 +361,7 @@ naver-blog-seo-geo/
 │   ├── trial-v0.5.0-fees.jsonl
 │   ├── trial-v0.5.0-plan.md
 │   └── trial-v0.5.0.jsonl
-├── examples/        ← AI 인용률 기록 빈 표와 채운 예시
+├── examples/        ← AI 인용률 기록 표와 평가 응답 예시
 │   ├── observations.csv
 │   ├── record-form.csv
 │   └── responses.sample.jsonl

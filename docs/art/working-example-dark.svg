@@ -6,8 +6,8 @@
   <rect x="16" y="16" width="608" height="92" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
   <rect x="16" y="16" width="6" height="92" rx="3" fill="#4493f8"/>
   <text x="36" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#4493f8">/naver-blog</text>
-  <text x="174" y="48" fill="#9198a1">실제 부탁 (시험 fa19 · 경복궁 표값)</text>
-  <text x="36" y="86" font-weight="600" fill="#f0f6fc">“어른·아이 표값과 한복 무료 여부로 첫 문단 써 줘”</text>
+  <text x="174" y="48" fill="#9198a1">부탁 요약 (시험 fa19 · 경복궁 표값)</text>
+  <text x="36" y="86" font-weight="600" fill="#f0f6fc">어른·아이 표값과 한복 무료 여부로 첫 문단 써 줘</text>
   <path d="M26 108V345" fill="none" stroke="#767e89" stroke-width="2.5"/>
   <path d="M26 199H42" fill="none" stroke="#4493f8" stroke-width="2.5"/>
   <polygon points="38,193 46,199 38,205" fill="#4493f8"/>
@@ -22,7 +22,7 @@
   <rect x="208" y="136" width="6" height="126" rx="3" fill="#4493f8"/>
   <text x="226" y="170" font-weight="600" fill="#f0f6fc">만 25~64세 3,000원, 24세 이하·한복 무료</text>
   <text x="226" y="206" fill="#4493f8">궁능유적본부 링크 · 2026-12-25 확인</text>
-  <text x="226" y="240" fill="#3fb950">공식 사이트에서 확인한 값과 출처를 담</text>
+  <text x="226" y="240" fill="#3fb950">공식 값을 확인해 링크와 날짜를 달아 줌</text>
   <rect x="48" y="282" width="134" height="126" rx="8" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
   <text x="115" y="338" text-anchor="middle" font-weight="600" fill="#d29922">웹 검색 끔</text>
   <text x="115" y="370" text-anchor="middle" fill="#f0f6fc">기억 금지</text>
