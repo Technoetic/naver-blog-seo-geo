@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 424" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>/naver-blog가 경복궁 표값 부탁에서 웹 검색 여부에 따라 답을 나누는 실제 예시</title>
+  <desc>실제 시험 fa19의 경복궁 표값 부탁에 대해 웹을 볼 수 있으면 공식 사이트에서 확인한 만 25~64세 3,000원, 만 24세 이하·한복 무료와 링크·확인 날짜를 적고, 웹을 볼 수 없으면 기억으로 쓰지 않고 대괄호 빈칸과 공식 누리집 확인 안내를 남긴다.</desc>
+  <rect width="640" height="424" rx="12" fill="#0d1117"/>
+  <rect x="16" y="16" width="608" height="92" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <rect x="16" y="16" width="6" height="92" rx="3" fill="#4493f8"/>
+  <text x="36" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#4493f8">/naver-blog</text>
+  <text x="174" y="48" fill="#9198a1">실제 부탁 (시험 fa19 · 경복궁 표값)</text>
+  <text x="36" y="86" font-weight="600" fill="#f0f6fc">“어른·아이 표값과 한복 무료 여부로 첫 문단 써 줘”</text>
+  <path d="M26 108V345" fill="none" stroke="#767e89" stroke-width="2.5"/>
+  <path d="M26 199H42" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <polygon points="38,193 46,199 38,205" fill="#4493f8"/>
+  <path d="M26 345H42" fill="none" stroke="#e76624" stroke-width="2.5"/>
+  <polygon points="38,339 46,345 38,351" fill="#e76624"/>
+  <rect x="48" y="136" width="134" height="126" rx="8" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="115" y="192" text-anchor="middle" font-weight="600" fill="#4493f8">웹 검색 켬</text>
+  <text x="115" y="224" text-anchor="middle" fill="#f0f6fc">공식 확인</text>
+  <path d="M182 199H204" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <polygon points="200,193 208,199 200,205" fill="#4493f8"/>
+  <rect x="208" y="136" width="416" height="126" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <rect x="208" y="136" width="6" height="126" rx="3" fill="#4493f8"/>
+  <text x="226" y="170" font-weight="600" fill="#f0f6fc">만 25~64세 3,000원, 24세 이하·한복 무료</text>
+  <text x="226" y="206" fill="#4493f8">궁능유적본부 링크 · 2026-12-25 확인</text>
+  <text x="226" y="240" fill="#3fb950">공식 사이트에서 확인한 값과 출처를 담</text>
+  <rect x="48" y="282" width="134" height="126" rx="8" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="115" y="338" text-anchor="middle" font-weight="600" fill="#d29922">웹 검색 끔</text>
+  <text x="115" y="370" text-anchor="middle" fill="#f0f6fc">기억 금지</text>
+  <path d="M182 345H204" fill="none" stroke="#e76624" stroke-width="2.5"/>
+  <polygon points="200,339 208,345 200,351" fill="#e76624"/>
+  <rect x="208" y="282" width="416" height="126" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <rect x="208" y="282" width="6" height="126" rx="3" fill="#e76624"/>
+  <text x="226" y="316" font-weight="600" fill="#f0f6fc">어른 [성인 관람료], 어린이 [어린이 관람료]</text>
+  <text x="226" y="352" fill="#d29922">올리기 전에: 공식 누리집 보고 채워 주세요</text>
+  <text x="226" y="386" fill="#9198a1">기억나는 금액 대신 빈칸과 확인할 곳을 남김</text>
+</svg>

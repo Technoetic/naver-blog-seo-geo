@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="451" viewBox="0 0 640 451" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개</title>
+<desc>웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개. v0.4.1 (웹 끔): 돈이 틀린 답 11 (총17), 빈칸을 둔 답 0개; 스킬 없음 (웹 끔): 돈이 틀린 답 6 (총13), 빈칸을 둔 답 2개; v0.5.0 (웹 끔): 돈이 틀린 답 2 (총8), 빈칸을 둔 답 60개; v0.5.0 (웹 켬): 돈이 틀린 답 1 (총2), 빈칸을 둔 답 6개; 스킬 없음 (웹 켬): 돈이 틀린 답 1 (총3), 빈칸을 둔 답 0개</desc>
+<rect x="0.75" y="0.75" width="638.5" height="449.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">웹 끔: 돈 오류는 줄지만(11→2개) 빈칸 60개</text>
+<rect x="20" y="63" width="14" height="14" fill="#0969da" rx="3"/>
+<text x="41" y="77" font-size="18" fill="#59636e">돈이 틀린 답</text>
+<rect x="168.08" y="63" width="14" height="14" fill="#f47230" rx="3"/>
+<text x="189.08" y="77" font-size="18" fill="#59636e">빈칸을 둔 답</text>
+<text x="176" y="126" font-size="20" fill="#1f2328" text-anchor="end">v0.4.1 (웹 끔)</text>
+<rect x="190" y="96" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="235.34" d="M190 96H231.34Q235.34 96 235.34 100V112Q235.34 116 231.34 116H190Z" fill="#0969da"/>
+<text x="527.73" y="113" font-size="20" fill="#1f2328" font-weight="600">11 (총17)</text>
+<rect x="190" y="122" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<text x="527.73" y="139" font-size="20" fill="#1f2328" font-weight="600">0개</text>
+<text x="176" y="189" font-size="20" fill="#1f2328" text-anchor="end">스킬 없음 (웹 끔)</text>
+<rect x="190" y="159" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="214.73" d="M190 159H210.73Q214.73 159 214.73 163V175Q214.73 179 210.73 179H190Z" fill="#0969da"/>
+<text x="527.73" y="176" font-size="20" fill="#1f2328" font-weight="600">6 (총13)</text>
+<rect x="190" y="185" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="198.24" d="M190 185H194.24Q198.24 185 198.24 189V201Q198.24 205 194.24 205H190Z" fill="#f47230"/>
+<text x="527.73" y="202" font-size="20" fill="#1f2328" font-weight="600">2개</text>
+<text x="176" y="252" font-size="20" fill="#1f2328" text-anchor="end">v0.5.0 (웹 끔)</text>
+<rect x="190" y="222" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="198.24" d="M190 222H194.24Q198.24 222 198.24 226V238Q198.24 242 194.24 242H190Z" fill="#0969da"/>
+<text x="527.73" y="239" font-size="20" fill="#1f2328" font-weight="600">2 (총8)</text>
+<rect x="190" y="248" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="437.3" d="M190 248H433.3Q437.3 248 437.3 252V264Q437.3 268 433.3 268H190Z" fill="#f47230"/>
+<text x="527.73" y="265" font-size="20" fill="#1f2328" font-weight="600">60개</text>
+<text x="176" y="315" font-size="20" fill="#1f2328" text-anchor="end">v0.5.0 (웹 켬)</text>
+<rect x="190" y="285" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="194.12" d="M190 285H192.06Q194.12 285 194.12 287.06V302.94Q194.12 305 192.06 305H190Z" fill="#0969da"/>
+<text x="527.73" y="302" font-size="20" fill="#1f2328" font-weight="600">1 (총2)</text>
+<rect x="190" y="311" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="214.73" d="M190 311H210.73Q214.73 311 214.73 315V327Q214.73 331 210.73 331H190Z" fill="#f47230"/>
+<text x="527.73" y="328" font-size="20" fill="#1f2328" font-weight="600">6개</text>
+<text x="176" y="378" font-size="20" fill="#1f2328" text-anchor="end">스킬 없음 (웹 켬)</text>
+<rect x="190" y="348" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="190" data-to="194.12" d="M190 348H192.06Q194.12 348 194.12 350.06V365.94Q194.12 368 192.06 368H190Z" fill="#0969da"/>
+<text x="527.73" y="365" font-size="20" fill="#1f2328" font-weight="600">1 (총3)</text>
+<rect x="190" y="374" width="329.73" height="20" fill="#e6eaef" rx="4"/>
+<text x="527.73" y="391" font-size="20" fill="#1f2328" font-weight="600">0개</text>
+<line x1="190" y1="92" x2="190" y2="402" stroke="#8c959f" stroke-width="1.5"/>
+<text x="20" y="430.64" font-size="18" fill="#59636e">요금·날짜 40건(답 80개씩, 적을수록 좋음) · 괄호는 조건 포함 틀린 답</text>
+</svg>

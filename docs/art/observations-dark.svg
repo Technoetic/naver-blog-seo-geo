@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="385" viewBox="0 0 640 385" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz flow dark -->
+<title>확인 10번에서 두 인용률이 갈라지는 과정</title>
+<desc>확인 10번에서 두 인용률이 갈라지는 과정. 지어낸 예시 (examples/observations.csv 수정 전 10회). 전체 확인: 질문 5개를 2번씩 직접 검색, 10번, 접속 오류 2번 제외; 정상 확인 (유효 기준 분모): 오류 없이 화면을 본 횟수, 8번, AI 답변 없음 3번; AI 답변 표시 (표시 기준 분모): AI 브리핑이 뜬 횟수, 5번, 내 글 미인용 3번; 내 글 인용: 출처 링크에 내 글 주소가 걸림, 2번, 표시 40% · 유효 25%</desc>
+<rect x="0.75" y="0.75" width="638.5" height="383.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">확인 10번에서 두 인용률이 갈라지는 과정</text>
+<text x="20" y="64.64" font-size="18" fill="#9198a1">지어낸 예시 (examples/observations.csv 수정 전 10회)</text>
+<text x="50" y="104.6" font-size="20" fill="#f0f6fc" font-weight="600">전체 확인</text>
+<text x="50" y="128.64" font-size="18" fill="#9198a1">질문 5개를 2번씩 직접 검색</text>
+<text x="620" y="106.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">10번</text>
+<text x="620" y="128.64" font-size="18" fill="#9198a1" text-anchor="end">접속 오류 2번 제외</text>
+<text x="50" y="170.6" font-size="20" fill="#f0f6fc" font-weight="600">정상 확인 (유효 기준 분모)</text>
+<text x="50" y="194.64" font-size="18" fill="#9198a1">오류 없이 화면을 본 횟수</text>
+<text x="620" y="172.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">8번</text>
+<text x="620" y="194.64" font-size="18" fill="#9198a1" text-anchor="end">AI 답변 없음 3번</text>
+<text x="50" y="236.6" font-size="20" fill="#f0f6fc" font-weight="600">AI 답변 표시 (표시 기준 분모)</text>
+<text x="50" y="260.64" font-size="18" fill="#9198a1">AI 브리핑이 뜬 횟수</text>
+<text x="620" y="238.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">5번</text>
+<text x="620" y="260.64" font-size="18" fill="#9198a1" text-anchor="end">내 글 미인용 3번</text>
+<text x="50" y="302.6" font-size="20" fill="#f0f6fc" font-weight="600">내 글 인용</text>
+<text x="50" y="326.64" font-size="18" fill="#9198a1">출처 링크에 내 글 주소가 걸림</text>
+<text x="620" y="304.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">2번</text>
+<text x="620" y="326.64" font-size="18" fill="#9198a1" text-anchor="end">표시 40% · 유효 25%</text>
+<path d="M28 106L28 152" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 146H34L28 154Z" fill="#9198a1"/>
+<path d="M28 172L28 218" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 212H34L28 220Z" fill="#9198a1"/>
+<path d="M28 238L28 284" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 278H34L28 286Z" fill="#9198a1"/>
+<circle cx="28" cy="97" r="6" fill="#767e89"/>
+<circle cx="28" cy="163" r="6" fill="#767e89"/>
+<circle cx="28" cy="229" r="6" fill="#767e89"/>
+<circle cx="28" cy="295" r="6" fill="#4493f8"/>
+<text x="20" y="364.64" font-size="18" fill="#9198a1">표시 기준 2÷5 = 40% · 유효 기준 2÷8 = 25% (measure.py)</text>
+</svg>
